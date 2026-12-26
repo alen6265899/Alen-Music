@@ -575,6 +575,7 @@ internal fun GlassSelectionPill(
     tabRow: LayerBackdrop,
     modifier: Modifier,
 ) {
+    val config = com.music.spotui.data.preferences.LiquidGlassPref.config
     val shape = remember { RoundedCornerShape(percent = 50) }
     val backdrop = remember(page, barGlass, tabRow, fillColor) {
         SelectionPillBackdrop(PageBackdrop(page), barGlass, tabRow) {
@@ -586,21 +587,25 @@ internal fun GlassSelectionPill(
             backdrop = backdrop,
             shape = { shape },
             effects = {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && config.refractionScale > 0.01f) {
                     lens(
-                        refractionHeight = LENS_HEIGHT.toPx() * motion.glassPresence,
-                        refractionAmount = LENS_AMOUNT.toPx() * motion.material,
-                        chromaticAberration = true,
+                        refractionHeight = LENS_HEIGHT.toPx() * config.refractionScale * motion.glassPresence,
+                        refractionAmount = LENS_AMOUNT.toPx() * config.refractionScale * motion.material,
+                        chromaticAberration = config.chromaticAberration && config.dispersionStrength > 0.01f,
+                        chromaticAberrationStrength = config.dispersionStrength,
                     )
                 }
             },
             highlight = {
-                val alpha = motion.material * rimOf(motion.glassPresence)
+                val alpha = motion.material * rimOf(motion.glassPresence) * config.rimIntensity.coerceIn(0f, 1f)
                 if (alpha > 0f) Highlight.Default.copy(alpha = alpha) else null
             },
             shadow = {
-                val alpha = motion.material * rimOf(motion.glassPresence)
-                if (alpha > 0f) PILL_SHADOW.copy(alpha = alpha) else null
+                if (!config.shadowEnabled) null
+                else {
+                    val alpha = motion.material * rimOf(motion.glassPresence)
+                    if (alpha > 0f) PILL_SHADOW.copy(alpha = alpha) else null
+                }
             },
         ),
     )

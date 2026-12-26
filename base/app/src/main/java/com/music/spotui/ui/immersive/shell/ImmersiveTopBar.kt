@@ -182,7 +182,7 @@ fun ImmersiveTopBar(
                                 // Taps around the disc count too, out to the screen edge and the bar's height.
                                 .wideClickable(horizontal = Immersive.Gutter, vertical = 12.dp, interactionSource = backSource, onClick = onBack)
                                 .size(controlSize)
-                                .immersiveGlassSurface(CircleShape, hazeState, interactionSource = backSource),
+                                .immersiveGlassSurface(CircleShape, hazeState, interactionSource = backSource, surface = GlassSurface.TOP_BAR),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
@@ -199,7 +199,7 @@ fun ImmersiveTopBar(
                         Row(
                             modifier = Modifier
                                 .padding(end = Immersive.Gutter)
-                                .immersiveGlassSurface(CircleShape, hazeState)
+                                .immersiveGlassSurface(CircleShape, hazeState, surface = GlassSurface.TOP_BAR)
                                 // Keep the right edge fixed while a new action opens room to its left.
                                 .animateContentSize(
                                     animationSpec = ImmersiveMotion.sizeSpring(),
@@ -404,7 +404,8 @@ internal fun ImmersiveTopGlass(visible: () -> Float, modifier: Modifier, hazeSta
     val overscan = with(LocalDensity.current) { HeaderOverscan.roundToPx() }
     val shape = remember(overscan) { HeaderShape }
     val glass = when {
-        page != null && hazeState != null && hazeState === LocalImmersiveHaze.current ->
+        page != null && com.music.spotui.data.preferences.LiquidGlassPref.config.applyToTopBar &&
+            hazeState != null && hazeState === LocalImmersiveHaze.current ->
             Modifier.immersiveLiquidGlass(shape, page)
         hazeState != null -> Modifier.clip(shape).immersiveFrost(hazeState, tint = Immersive.Page.copy(alpha = 0.55f))
         else -> Modifier.background(Immersive.Page.copy(alpha = 0.94f), shape)

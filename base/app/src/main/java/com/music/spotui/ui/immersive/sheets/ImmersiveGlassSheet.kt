@@ -47,7 +47,7 @@ fun ImmersiveGlassSheet(
         contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
     ) {
         CompositionLocalProvider(LocalOverscrollFactory provides rememberImmersiveOverscrollFactory()) {
-            Column(Modifier.fillMaxWidth().immersiveGlassSurface(ImmersiveSheetShape)) {
+            Column(Modifier.fillMaxWidth().immersiveGlassSurface(ImmersiveSheetShape, surface = com.music.spotui.ui.immersive.shell.GlassSurface.SHEET_OR_DIALOG)) {
                 Box(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp), contentAlignment = Alignment.Center) {
                     Box(
                         Modifier

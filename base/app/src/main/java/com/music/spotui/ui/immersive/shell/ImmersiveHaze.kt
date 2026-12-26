@@ -88,9 +88,10 @@ internal fun Modifier.immersiveFrost(
     tint: Color = Immersive.GlassFill.copy(alpha = 0.55f),
     blur: Float = 24f,
 ): Modifier {
+    val scaledBlur = blur * com.music.spotui.data.preferences.LiquidGlassPref.config.frostBlurScale
     val page = LocalImmersiveFrostPage.current
-    if (page != null && state === LocalImmersiveHaze.current) return this.immersivePageFrost(page, tint, blur)
-    return hazeFrost(state, tint, blur)
+    if (page != null && state === LocalImmersiveHaze.current) return this.immersivePageFrost(page, tint, scaledBlur)
+    return hazeFrost(state, tint, scaledBlur)
 }
 
 @OptIn(ExperimentalHazeApi::class)
@@ -116,16 +117,34 @@ private fun Modifier.hazeFrost(state: HazeState, tint: Color, blur: Float): Modi
  * @param liquid false keeps the frost even while Liquid Glass is on (a surface that would cost
  * too much, or that must stay flat).
  */
+/** Surfaces that can individually opt out of Liquid Glass (falling back to frost) in Settings. */
+internal enum class GlassSurface {
+    TAB_BAR,
+    MINI_PLAYER,
+    TOP_BAR,
+    SHEET_OR_DIALOG,
+    OTHER,
+}
+
 @Composable
 internal fun Modifier.immersiveGlassSurface(
     shape: Shape,
     state: HazeState? = LocalImmersiveHaze.current,
     liquid: Boolean = true,
     interactionSource: androidx.compose.foundation.interaction.InteractionSource? = null,
+    surface: GlassSurface = GlassSurface.OTHER,
 ): Modifier {
     val page = LocalImmersiveBackdrop.current
     val press = rememberGlassPress(interactionSource)
-    if (liquid && page != null && state != null && state === LocalImmersiveHaze.current) {
+    val cfg = com.music.spotui.data.preferences.LiquidGlassPref.config
+    val surfaceAllowed = when (surface) {
+        GlassSurface.TAB_BAR -> cfg.applyToTabBar
+        GlassSurface.MINI_PLAYER -> cfg.applyToMiniPlayer
+        GlassSurface.TOP_BAR -> cfg.applyToTopBar
+        GlassSurface.SHEET_OR_DIALOG -> cfg.applyToSheets
+        GlassSurface.OTHER -> true
+    }
+    if (liquid && surfaceAllowed && page != null && state != null && state === LocalImmersiveHaze.current) {
         // Not clipped here: the glass clips itself, and its shadow falls outside the shape.
         return this.immersiveLiquidGlass(shape, page, press = press)
     }

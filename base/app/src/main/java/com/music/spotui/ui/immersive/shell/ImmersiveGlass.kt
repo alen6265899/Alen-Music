@@ -93,16 +93,17 @@ internal fun glassPathOf(switchOn: Boolean, availability: LiquidGlassAvailabilit
 @Composable
 fun rememberLiquidGlassActive(): Boolean {
     val availability = liquidGlassAvailability()
-    val on = LiquidGlassPref.on
+    val config = LiquidGlassPref.config
+    val on = config.enabled
     val path = glassPathOf(on, availability)
     // One line per change, so a diagnostic report says which glass runs and why.
-    LaunchedEffect(path, availability, on) {
+    LaunchedEffect(path, availability, on, config.preset, config.quality) {
         val why = when {
             !on -> "the Liquid Glass switch is off"
             availability == LiquidGlassAvailability.UNSUPPORTED -> "Android ${Build.VERSION.SDK_INT} is below 12, no RenderEffect"
             availability == LiquidGlassAvailability.REDUCED -> "Remove animations is on"
-            path == GlassPath.LENS -> "Android ${Build.VERSION.SDK_INT}: RuntimeShader lens and live RenderEffect blur"
-            else -> "Android ${Build.VERSION.SDK_INT}: live RenderEffect blur, no RuntimeShader for the lens"
+            path == GlassPath.LENS -> "Android ${Build.VERSION.SDK_INT}: RuntimeShader lens and live RenderEffect blur [preset=${config.preset}, quality=${config.quality}]"
+            else -> "Android ${Build.VERSION.SDK_INT}: live RenderEffect blur, no RuntimeShader for the lens [preset=${config.preset}, quality=${config.quality}]"
         }
         app.myspoti.host.android.Logbook.log("glass: $path ($why)")
     }
@@ -128,40 +129,37 @@ fun rememberImmersiveBackdrop(): LayerBackdrop = rememberLayerBackdrop()
 internal val LocalGlassExport = compositionLocalOf<LayerBackdrop?> { null }
 
 /**
- * Resolution the glass records and processes its backdrop at: a third, as BitChord (nine times
- * fewer pixels through the colour matrix, the blur and the lens; the blur hides the upscale).
+ * Default resolution the frost fallback samples its backdrop at: a third of the surface size.
  */
-private const val GLASS_RESOLUTION_SCALE = 0.33f
+private const val DEFAULT_GLASS_RESOLUTION_SCALE = 0.33f
 
-/** Surfaces up to this size (dp, smaller side) are "thin" glass: bars, pills, buttons. */
-private const val THIN_DP = 56f
-
-/** From this size on a surface is "large" glass: a sheet or a card, whose text must stay readable. */
-private const val LARGE_DP = 200f
-
-/** The glass's own body over the refracted page: dark, so white text holds on any artwork. */
+/** Default glass body tint kept for callers that pass it explicitly. */
 internal val GlassTint = Color(0xFF1C1C22).copy(alpha = 0.42f)
-
-/** Alpha of the body on large glass: more opaque, there is text on it. */
-private const val LARGE_TINT_ALPHA = 0.60f
 
 private val GlassShadow = Shadow(radius = 18.dp, color = Color.Black.copy(alpha = 0.22f))
 
-/** A brighter, thicker specular rim than the library's default, like iOS 26's glass edge. */
-private val GlassHighlight = Highlight(width = 0.75f.dp, alpha = 0.9f)
-
-/** How much the lens bulges while the glass is pressed (fraction of its refraction). */
-private const val PRESS_BULGE = 0.35f
-
-private fun mix(a: Float, b: Float, t: Float) = a + (b - a) * t
+/** Resolves the base opaque tint colour for [config], mixing [accent] subtly over dark glass. */
+internal fun resolveGlassTintBase(config: com.music.spotui.data.preferences.LiquidGlassConfig, accent: Color): Color {
+    return when (config.tintTone) {
+        com.music.spotui.data.preferences.LiquidGlassTintTone.ACCENT -> {
+            val dark = Color(0xFF14141E)
+            val mix = config.accentMix.coerceIn(0f, 1f)
+            Color(
+                red = dark.red + (accent.red - dark.red) * mix,
+                green = dark.green + (accent.green - dark.green) * mix,
+                blue = dark.blue + (accent.blue - dark.blue) * mix,
+                alpha = 1f,
+            )
+        }
+        else -> Color(0xFF000000L or config.tintTone.rgbHex.toLong())
+    }
+}
 
 /**
- * Liquid Glass over [page]: vibrancy, a live blur and (Android 13+, rounded shapes) lens
- * refraction with a little chromatic aberration, a dark [tint], a rim of light and a soft shadow.
- * The blur, the lens depth and the body's opacity follow the surface's size: a thin bar blurs
- * little and bends hard at its edge, a sheet blurs more and is more opaque. Use through
- * [immersiveGlassSurface]; this one is for surfaces that need a different tint or no lens (the
- * top bar's strip).
+ * Liquid Glass over [page]: vibrancy, contrast/brightness, a live blur and (Android 13+,
+ * rounded shapes) lens refraction with optional chromatic aberration, an adaptive tinted body,
+ * a configurable specular rim (directional, ambient, or plain) and a soft shadow — all driven
+ * live by [LiquidGlassPref.config].
  *
  * @param press 0..1, how pressed the surface is (read in the draw phase): scales it a little and
  * bulges the lens. Null for a surface that is not touched.
@@ -174,44 +172,95 @@ internal fun Modifier.immersiveLiquidGlass(
     lens: Boolean = true,
     rim: Boolean = true,
     press: (() -> Float)? = null,
+    configOverride: com.music.spotui.data.preferences.LiquidGlassConfig? = null,
 ): Modifier {
     val export = LocalGlassExport.current
+    val config = configOverride ?: LiquidGlassPref.config
+    val accent = Immersive.Accent
+    val k = config.quality.scale
     val backdrop = remember(page) { PageBackdrop(page) }
     // The lens only knows rounded rectangles (it throws on anything else).
     val bend = lens && shape is CornerBasedShape && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
     val adaptive = tint == GlassTint
-    // Stable across recompositions: a new lambda per call would rebuild the effect chain.
-    val effects = remember(bend, press) {
+    val baseColor = remember(config.tintTone, config.accentMix, accent, tint, adaptive) {
+        if (adaptive) resolveGlassTintBase(config, accent) else tint.copy(alpha = 1f)
+    }
+    val activePress = if (config.pressEffectEnabled) press else null
+    // Rebuilt only when the tuning parameters change, never per recomposition of unrelated state.
+    val effects = remember(
+        bend, activePress, config.blurScale, config.refractionScale, config.depthEffectEnabled,
+        config.saturation, config.brightnessOffset, config.contrastScale,
+        config.chromaticAberration, config.dispersionStrength,
+        config.pressEffectEnabled, config.pressBulgeStrength, k,
+    ) {
         val block: com.music.spotui.ui.immersive.shell.backdrop.BackdropEffectScope.() -> Unit = {
-            val k = GLASS_RESOLUTION_SCALE
             val minDp = size.minDimension / k / density
-            val depth = ((minDp - THIN_DP) / (LARGE_DP - THIN_DP)).coerceIn(0f, 1f)
-            // Vibrancy, and a touch darker so a bright cover behind never washes the text out.
-            colorControls(brightness = -0.03f, saturation = 1.6f)
-            blur(mix(3.5f, 14f, depth) * density * k)
-            if (bend) {
-                val bulge = 1f + PRESS_BULGE * (press?.invoke() ?: 0f)
-                val height = mix((minDp * 0.42f).coerceAtMost(22f), 30f, depth)
-                val amount = height * mix(1.7f, 1.2f, depth) * bulge
+            val params = config.computeSurfaceParams(
+                minDp = minDp,
+                adaptiveTint = adaptive,
+                explicitTintAlpha = tint.alpha,
+                pressProgress = activePress?.invoke() ?: 0f,
+            )
+            colorControls(
+                brightness = params.brightness,
+                contrast = params.contrast,
+                saturation = params.saturation,
+            )
+            if (params.blurDp > 0.05f) {
+                blur(params.blurDp * density * k)
+            }
+            if (bend && params.refractionHeightDp > 0.05f && params.refractionAmountDp > 0.05f) {
                 lens(
-                    refractionHeight = height * density * k,
-                    refractionAmount = amount * density * k,
-                    depthEffect = true,
-                    chromaticAberration = true,
+                    refractionHeight = params.refractionHeightDp * density * k,
+                    refractionAmount = params.refractionAmountDp * density * k,
+                    depthEffect = params.depthEffect,
+                    chromaticAberration = params.chromaticAberration,
+                    chromaticAberrationStrength = params.dispersionStrength,
                 )
             }
         }
         block
     }
-    val surface = remember(tint, adaptive) {
+    val surface = remember(config.tintOpacity, config.adaptiveLargeTint, baseColor, tint, adaptive) {
         val block: DrawScope.() -> Unit = {
-            val depth = ((size.minDimension / density - THIN_DP) / (LARGE_DP - THIN_DP)).coerceIn(0f, 1f)
-            drawRect(color = if (adaptive) tint.copy(alpha = mix(tint.alpha, LARGE_TINT_ALPHA, depth)) else tint, size = size)
+            val params = config.computeSurfaceParams(
+                minDp = size.minDimension / density,
+                adaptiveTint = adaptive,
+                explicitTintAlpha = tint.alpha,
+            )
+            drawRect(color = baseColor.copy(alpha = params.tintAlpha), size = size)
         }
         block
     }
-    val layerBlock = remember(press) {
-        press?.let { p ->
+    val highlight = remember(rim, config.rimStyle, config.rimIntensity, config.rimWidthScale, config.highlightAngle, config.highlightFalloff) {
+        if (!rim || config.rimIntensity <= 0.001f) null
+        else {
+            val widthDp = ((0.50f + 0.28f * config.rimIntensity) * config.rimWidthScale).dp
+            val alpha = config.rimIntensity.coerceIn(0f, 1f)
+            val style = when (config.rimStyle) {
+                com.music.spotui.data.preferences.LiquidGlassHighlightStyle.DIRECTIONAL ->
+                    com.music.spotui.ui.immersive.shell.backdrop.highlight.HighlightStyle.Default(
+                        angle = config.highlightAngle,
+                        falloff = config.highlightFalloff,
+                    )
+                com.music.spotui.data.preferences.LiquidGlassHighlightStyle.AMBIENT ->
+                    com.music.spotui.ui.immersive.shell.backdrop.highlight.HighlightStyle.Ambient(
+                        intensity = (0.38f * config.rimIntensity).coerceIn(0.05f, 1f),
+                    )
+                com.music.spotui.data.preferences.LiquidGlassHighlightStyle.PLAIN ->
+                    com.music.spotui.ui.immersive.shell.backdrop.highlight.HighlightStyle.Plain(
+                        color = Color.White.copy(alpha = (0.38f * config.rimIntensity).coerceIn(0.05f, 1f)),
+                    )
+            }
+            Highlight(width = widthDp, alpha = alpha, style = style)
+        }
+    }
+    val shadow = remember(rim, config.shadowEnabled, config.shadowOpacity, config.shadowRadiusDp) {
+        if (!rim || !config.shadowEnabled) null
+        else Shadow(radius = config.shadowRadiusDp.dp, color = Color.Black.copy(alpha = config.shadowOpacity))
+    }
+    val layerBlock = remember(activePress) {
+        activePress?.let { p ->
             val block: GraphicsLayerScope.() -> Unit = {
                 val s = 1f - 0.04f * p()
                 scaleX = s
@@ -224,12 +273,12 @@ internal fun Modifier.immersiveLiquidGlass(
         backdrop = backdrop,
         shape = { shape },
         effects = effects,
-        highlight = if (rim) ({ GlassHighlight }) else null,
-        shadow = if (rim) ({ GlassShadow }) else null,
+        highlight = highlight?.let { h -> { h } },
+        shadow = shadow?.let { s -> { s } },
         layerBlock = layerBlock,
         onDrawSurface = surface,
         exportedBackdrop = export,
-        backdropScale = GLASS_RESOLUTION_SCALE,
+        backdropScale = k,
     )
 }
 
@@ -241,9 +290,12 @@ internal fun Modifier.immersiveLiquidGlass(
 @Composable
 internal fun Modifier.immersivePageFrost(page: LayerBackdrop, tint: Color, blur: Float): Modifier {
     val backdrop = remember(page) { PageBackdrop(page) }
+    val scale = DEFAULT_GLASS_RESOLUTION_SCALE
     val effects = remember(blur) {
         val block: com.music.spotui.ui.immersive.shell.backdrop.BackdropEffectScope.() -> Unit = {
-            blur(blur * density * GLASS_RESOLUTION_SCALE)
+            if (blur > 0.05f) {
+                blur(blur * density * scale)
+            }
         }
         block
     }
@@ -258,17 +310,18 @@ internal fun Modifier.immersivePageFrost(page: LayerBackdrop, tint: Color, blur:
         highlight = null,
         shadow = null,
         onDrawSurface = surface,
-        backdropScale = GLASS_RESOLUTION_SCALE,
+        backdropScale = scale,
     )
 }
 
 /**
  * The 0..1 press of a glass surface for [source], on the Immersive press spring (a touch of
- * overshoot on release). Constant 0 under "reduce motion". Read it in the draw phase.
+ * overshoot on release). Constant 0 under "reduce motion" or when press reaction is disabled.
+ * Read it in the draw phase.
  */
 @Composable
 internal fun rememberGlassPress(source: androidx.compose.foundation.interaction.InteractionSource?): (() -> Float)? {
-    if (source == null || rememberReduceMotion()) return null
+    if (source == null || rememberReduceMotion() || !LiquidGlassPref.config.pressEffectEnabled) return null
     val pressed by source.collectIsPressedAsState()
     val progress = animateFloatAsState(
         targetValue = if (pressed) 1f else 0f,

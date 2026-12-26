@@ -198,7 +198,13 @@ internal fun TabBarContent(
     val reduceMotion = rememberReduceMotion()
 
     // A factory, not a value: each of the two surfaces gets its own glass modifier.
-    val glassSurface: @Composable () -> Modifier = { Modifier.immersiveGlassSurface(pillShape) }
+    val glassSurface: @Composable () -> Modifier = {
+        Modifier.immersiveGlassSurface(pillShape, surface = GlassSurface.TAB_BAR)
+    }
+
+    val unified = com.music.spotui.data.preferences.ImmersiveDesignPref.tabLayout ==
+        com.music.spotui.data.preferences.ImmersiveTabLayout.UNIFIED
+    val showLabels = com.music.spotui.data.preferences.ImmersiveDesignPref.showTabLabels
 
     Box(modifier = modifier, contentAlignment = Alignment.BottomCenter) {
         FloatingTabBar(
@@ -211,43 +217,45 @@ internal fun TabBarContent(
             ),
             sizes = FloatingTabBarDefaults.sizes(
                 tabBarContentPadding = PaddingValues(PILL_INSET),
-                tabExpandedContentPadding = PaddingValues(vertical = TAB_VERTICAL_PADDING),
+                tabExpandedContentPadding = PaddingValues(vertical = if (showLabels) TAB_VERTICAL_PADDING else 10.dp),
             ),
             reduceMotion = reduceMotion,
-            contentKey = selectedTab,
+            contentKey = "$selectedTab:$unified:$showLabels",
         ) {
-            // Search is the odd one out: a circle of its own beside the pill.
-            listOf(Routes.Home, Routes.Library).forEach { item ->
+            val pillTabs = if (unified) listOf(Routes.Home, Routes.Library, Routes.Search) else listOf(Routes.Home, Routes.Library)
+            pillTabs.forEach { item ->
                 val tint = if (selectedTab == item.route) Immersive.Accent else Immersive.Text.copy(alpha = 0.65f)
                 tab(
                     key = item.route,
                     icon = { TabIcon(item, tint) },
                     title = {
-                        Text(
-                            text = tabLabel(item),
-                            style = TabLabel,
-                            color = tint,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            // Three tabs in the pill: a long label (Bibliothèque, with large text) shrinks a little before it is cut,
-                            // and keeps clear of the tab's rounded ends, which clip its first and last letters.
-                            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
-                            modifier = Modifier.padding(top = TAB_ICON_LABEL_GAP).padding(horizontal = 6.dp),
-                        )
+                        if (showLabels) {
+                            Text(
+                                text = tabLabel(item),
+                                style = TabLabel,
+                                color = tint,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
+                                modifier = Modifier.padding(top = TAB_ICON_LABEL_GAP).padding(horizontal = 6.dp),
+                            )
+                        }
                     },
                     onClick = { currentOnTabClick(item) },
                 )
             }
-            standaloneTab(
-                key = Routes.Search.route,
-                icon = {
-                    TabIcon(
-                        Routes.Search,
-                        if (selectedTab == Routes.Search.route) Immersive.Accent else Immersive.Text.copy(alpha = 0.65f),
-                    )
-                },
-                onClick = { currentOnTabClick(Routes.Search) },
-            )
+            if (!unified) {
+                standaloneTab(
+                    key = Routes.Search.route,
+                    icon = {
+                        TabIcon(
+                            Routes.Search,
+                            if (selectedTab == Routes.Search.route) Immersive.Accent else Immersive.Text.copy(alpha = 0.65f),
+                        )
+                    },
+                    onClick = { currentOnTabClick(Routes.Search) },
+                )
+            }
         }
     }
 }

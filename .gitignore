@@ -27,6 +27,7 @@ tools/qa-results/
 *.jks
 *.p12
 *.keystore
+keystore.properties
 credentials.json
 .env
 .env.*

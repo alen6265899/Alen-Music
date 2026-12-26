@@ -104,7 +104,7 @@ fun ImmersiveMiniPlayer(modifier: Modifier = Modifier) {
             // Where the Classic sheet rises from; kept up to date for the pages that read it.
             .onGloballyPositioned { PlayerSheet.miniTop = it.boundsInWindow().top }
             .miniPlayerGestures()
-            .immersiveGlassSurface(shape, interactionSource = capsuleSource)
+            .immersiveGlassSurface(shape, interactionSource = capsuleSource, surface = com.music.spotui.ui.immersive.shell.GlassSurface.MINI_PLAYER)
             .clip(shape)
             .clickable(interactionSource = capsuleSource, indication = null) { PlayerSheet.show() }
             .padding(horizontal = 12.dp, vertical = 8.dp),

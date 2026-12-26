@@ -3,6 +3,7 @@ package com.music.spotui.ui.immersive.pages
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -133,7 +134,18 @@ internal fun LazyListScope.immersiveGroup(
                     modifier = Modifier.padding(start = GroupSeparatorInset, bottom = 6.dp),
                 )
             }
-            Column(Modifier.fillMaxWidth().clip(Immersive.Card).background(Immersive.Raised)) {
+            val cardShape = Immersive.Card
+            val bordered = com.music.spotui.data.preferences.ImmersiveDesignPref.cardBorders
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(cardShape)
+                    .background(Immersive.Raised)
+                    .then(
+                        if (bordered) Modifier.border(1.dp, Immersive.CardBorder, cardShape)
+                        else Modifier,
+                    ),
+            ) {
                 scope.rows.forEachIndexed { i, row ->
                     row()
                     if (i < scope.rows.lastIndex) {

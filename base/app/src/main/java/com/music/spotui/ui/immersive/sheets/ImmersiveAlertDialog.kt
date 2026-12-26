@@ -29,7 +29,7 @@ fun ImmersiveAlertDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = confirmButton,
-        modifier = Modifier.immersiveGlassSurface(ImmersiveDialogShape),
+        modifier = Modifier.immersiveGlassSurface(ImmersiveDialogShape, surface = com.music.spotui.ui.immersive.shell.GlassSurface.SHEET_OR_DIALOG),
         dismissButton = dismissButton,
         icon = icon,
         title = title,

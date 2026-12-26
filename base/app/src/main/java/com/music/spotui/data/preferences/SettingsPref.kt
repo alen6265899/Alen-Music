@@ -266,19 +266,292 @@ fun setLyricTranslateLang(c: Context, code: String) =
     prefs(c).edit().putString(KEY_LYRIC_TRANSLATE_LANG, code.trim()).apply()
 
 /**
- * Liquid Glass in the Immersive look (Settings > Display, under Look): the floating bars refract
- * the page through a lens instead of only frosting it. On by default; it only takes effect on
- * Android 12+ and when the phone does not ask for less blur or motion (see
+ * Liquid Glass in the Immersive look (Settings > Display > Liquid Glass): the floating bars
+ * refract the page through a lens instead of only frosting it. On by default; it only takes
+ * effect on Android 12+ and when the phone does not ask for less blur or motion (see
  * [com.music.spotui.ui.immersive.shell.rememberLiquidGlassActive]).
  */
 object LiquidGlassPref {
     private const val KEY = "immersive_liquid_glass"
-    var on by androidx.compose.runtime.mutableStateOf(prefs(com.music.spotui.di.Graph.app).getBoolean(KEY, true))
+    private const val KEY_PRESET = "lg_preset"
+    private const val KEY_BLUR = "lg_blur_scale"
+    private const val KEY_REFRACTION = "lg_refraction_scale"
+    private const val KEY_DEPTH_EFFECT = "lg_depth_effect"
+    private const val KEY_TINT_OPACITY = "lg_tint_opacity"
+    private const val KEY_ADAPTIVE_LARGE = "lg_adaptive_large_tint"
+    private const val KEY_SATURATION = "lg_saturation"
+    private const val KEY_BRIGHTNESS = "lg_brightness"
+    private const val KEY_CONTRAST = "lg_contrast"
+    private const val KEY_CHROMATIC = "lg_chromatic_aberration"
+    private const val KEY_DISPERSION = "lg_dispersion_strength"
+    private const val KEY_RIM_STYLE = "lg_rim_style"
+    private const val KEY_RIM = "lg_rim_intensity"
+    private const val KEY_RIM_WIDTH = "lg_rim_width_scale"
+    private const val KEY_HIGHLIGHT_ANGLE = "lg_highlight_angle"
+    private const val KEY_HIGHLIGHT_FALLOFF = "lg_highlight_falloff"
+    private const val KEY_SHADOW = "lg_shadow_enabled"
+    private const val KEY_SHADOW_OPACITY = "lg_shadow_opacity"
+    private const val KEY_SHADOW_RADIUS = "lg_shadow_radius"
+    private const val KEY_PRESS = "lg_press_effect_enabled"
+    private const val KEY_PRESS_BULGE = "lg_press_bulge"
+    private const val KEY_QUALITY = "lg_quality"
+    private const val KEY_TINT_TONE = "lg_tint_tone"
+    private const val KEY_ACCENT_MIX = "lg_accent_mix"
+    private const val KEY_FROST_BLUR = "lg_frost_blur_scale"
+    private const val KEY_SURF_TAB = "lg_surface_tab_bar"
+    private const val KEY_SURF_MINI = "lg_surface_mini_player"
+    private const val KEY_SURF_TOP = "lg_surface_top_bar"
+    private const val KEY_SURF_SHEETS = "lg_surface_sheets"
+    private const val KEY_SURF_PILL = "lg_surface_pill"
+
+    private fun load(c: Context): LiquidGlassConfig {
+        val p = prefs(c)
+        val d = LiquidGlassConfig.Default
+        val quality = p.getString(KEY_QUALITY, null)
+            ?.let { name -> LiquidGlassQuality.entries.firstOrNull { it.name == name } }
+            ?: d.quality
+        val tintTone = p.getString(KEY_TINT_TONE, null)
+            ?.let { name -> LiquidGlassTintTone.entries.firstOrNull { it.name == name } }
+            ?: d.tintTone
+        val rimStyle = p.getString(KEY_RIM_STYLE, null)
+            ?.let { name -> LiquidGlassHighlightStyle.entries.firstOrNull { it.name == name } }
+            ?: d.rimStyle
+        val raw = LiquidGlassConfig(
+            enabled = p.getBoolean(KEY, d.enabled),
+            preset = LiquidGlassPreset.CUSTOM,
+            blurScale = p.getFloat(KEY_BLUR, d.blurScale),
+            refractionScale = p.getFloat(KEY_REFRACTION, d.refractionScale),
+            depthEffectEnabled = p.getBoolean(KEY_DEPTH_EFFECT, d.depthEffectEnabled),
+            tintOpacity = p.getFloat(KEY_TINT_OPACITY, d.tintOpacity),
+            adaptiveLargeTint = p.getBoolean(KEY_ADAPTIVE_LARGE, d.adaptiveLargeTint),
+            saturation = p.getFloat(KEY_SATURATION, d.saturation),
+            brightnessOffset = p.getFloat(KEY_BRIGHTNESS, d.brightnessOffset),
+            contrastScale = p.getFloat(KEY_CONTRAST, d.contrastScale),
+            chromaticAberration = p.getBoolean(KEY_CHROMATIC, d.chromaticAberration),
+            dispersionStrength = p.getFloat(KEY_DISPERSION, d.dispersionStrength),
+            rimStyle = rimStyle,
+            rimIntensity = p.getFloat(KEY_RIM, d.rimIntensity),
+            rimWidthScale = p.getFloat(KEY_RIM_WIDTH, d.rimWidthScale),
+            highlightAngle = p.getFloat(KEY_HIGHLIGHT_ANGLE, d.highlightAngle),
+            highlightFalloff = p.getFloat(KEY_HIGHLIGHT_FALLOFF, d.highlightFalloff),
+            shadowEnabled = p.getBoolean(KEY_SHADOW, d.shadowEnabled),
+            shadowOpacity = p.getFloat(KEY_SHADOW_OPACITY, d.shadowOpacity),
+            shadowRadiusDp = p.getFloat(KEY_SHADOW_RADIUS, d.shadowRadiusDp),
+            pressEffectEnabled = p.getBoolean(KEY_PRESS, d.pressEffectEnabled),
+            pressBulgeStrength = p.getFloat(KEY_PRESS_BULGE, d.pressBulgeStrength),
+            quality = quality,
+            tintTone = tintTone,
+            accentMix = p.getFloat(KEY_ACCENT_MIX, d.accentMix),
+            frostBlurScale = p.getFloat(KEY_FROST_BLUR, d.frostBlurScale),
+            applyToTabBar = p.getBoolean(KEY_SURF_TAB, d.applyToTabBar),
+            applyToMiniPlayer = p.getBoolean(KEY_SURF_MINI, d.applyToMiniPlayer),
+            applyToTopBar = p.getBoolean(KEY_SURF_TOP, d.applyToTopBar),
+            applyToSheets = p.getBoolean(KEY_SURF_SHEETS, d.applyToSheets),
+            applyToSelectionPill = p.getBoolean(KEY_SURF_PILL, d.applyToSelectionPill),
+        ).clamped()
+        val storedPreset = p.getString(KEY_PRESET, null)
+            ?.let { name -> LiquidGlassPreset.entries.firstOrNull { it.name == name } }
+        val resolvedPreset = storedPreset?.takeIf { it == raw.matchingPreset() } ?: raw.matchingPreset()
+        return raw.copy(preset = resolvedPreset)
+    }
+
+    private fun persist(c: Context, value: LiquidGlassConfig) {
+        prefs(c).edit()
+            .putBoolean(KEY, value.enabled)
+            .putString(KEY_PRESET, value.preset.name)
+            .putFloat(KEY_BLUR, value.blurScale)
+            .putFloat(KEY_REFRACTION, value.refractionScale)
+            .putBoolean(KEY_DEPTH_EFFECT, value.depthEffectEnabled)
+            .putFloat(KEY_TINT_OPACITY, value.tintOpacity)
+            .putBoolean(KEY_ADAPTIVE_LARGE, value.adaptiveLargeTint)
+            .putFloat(KEY_SATURATION, value.saturation)
+            .putFloat(KEY_BRIGHTNESS, value.brightnessOffset)
+            .putFloat(KEY_CONTRAST, value.contrastScale)
+            .putBoolean(KEY_CHROMATIC, value.chromaticAberration)
+            .putFloat(KEY_DISPERSION, value.dispersionStrength)
+            .putString(KEY_RIM_STYLE, value.rimStyle.name)
+            .putFloat(KEY_RIM, value.rimIntensity)
+            .putFloat(KEY_RIM_WIDTH, value.rimWidthScale)
+            .putFloat(KEY_HIGHLIGHT_ANGLE, value.highlightAngle)
+            .putFloat(KEY_HIGHLIGHT_FALLOFF, value.highlightFalloff)
+            .putBoolean(KEY_SHADOW, value.shadowEnabled)
+            .putFloat(KEY_SHADOW_OPACITY, value.shadowOpacity)
+            .putFloat(KEY_SHADOW_RADIUS, value.shadowRadiusDp)
+            .putBoolean(KEY_PRESS, value.pressEffectEnabled)
+            .putFloat(KEY_PRESS_BULGE, value.pressBulgeStrength)
+            .putString(KEY_QUALITY, value.quality.name)
+            .putString(KEY_TINT_TONE, value.tintTone.name)
+            .putFloat(KEY_ACCENT_MIX, value.accentMix)
+            .putFloat(KEY_FROST_BLUR, value.frostBlurScale)
+            .putBoolean(KEY_SURF_TAB, value.applyToTabBar)
+            .putBoolean(KEY_SURF_MINI, value.applyToMiniPlayer)
+            .putBoolean(KEY_SURF_TOP, value.applyToTopBar)
+            .putBoolean(KEY_SURF_SHEETS, value.applyToSheets)
+            .putBoolean(KEY_SURF_PILL, value.applyToSelectionPill)
+            .apply()
+    }
+
+    var config by androidx.compose.runtime.mutableStateOf(load(com.music.spotui.di.Graph.app))
         private set
 
+    val on: Boolean get() = config.enabled
+
     fun set(c: Context, value: Boolean) {
-        on = value
+        val next = config.copy(enabled = value)
+        config = next
         prefs(c).edit().putBoolean(KEY, value).apply()
+    }
+
+    fun applyPreset(c: Context, preset: LiquidGlassPreset) {
+        val next = config.withPreset(preset).clamped()
+        config = next
+        persist(c, next)
+    }
+
+    fun update(c: Context, transform: (LiquidGlassConfig) -> LiquidGlassConfig) {
+        val clamped = transform(config).clamped()
+        val next = clamped.copy(preset = clamped.matchingPreset())
+        config = next
+        persist(c, next)
+    }
+
+    fun importShareCode(c: Context, raw: String): Boolean {
+        val parsed = LiquidGlassConfig.fromShareCode(raw, keepEnabled = config.enabled) ?: return false
+        config = parsed
+        persist(c, parsed)
+        return true
+    }
+
+    fun reset(c: Context) {
+        val next = LiquidGlassConfig.Default.copy(enabled = config.enabled)
+        config = next
+        persist(c, next)
+    }
+}
+
+/**
+ * Custom design tokens for the redesigned Immersive look: background palette, card corner style,
+ * and luminous card borders.
+ */
+enum class ImmersiveBgStyle(val pageHex: Long, val raisedHex: Long) {
+    DEEP_PRISM(0xFF06060C, 0xFF13131E),
+    MIDNIGHT_SLATE(0xFF0A0F18, 0xFF161F2E),
+    VELVET_PLUM(0xFF0D0814, 0xFF1B1226),
+    PURE_BLACK(0xFF000000, 0xFF141418),
+}
+
+enum class ImmersiveCornerStyle(val cardDp: Int, val buttonDp: Int) {
+    COMPACT(10, 10),
+    MODERN(18, 16),
+    PILL(26, 24),
+}
+
+enum class ImmersiveTabLayout {
+    SEPARATED,
+    UNIFIED,
+}
+
+enum class ImmersiveMiniPosition {
+    ABOVE_TABS,
+    BELOW_TABS,
+}
+
+object ImmersiveDesignPref {
+    private const val KEY_BG = "design_bg_style"
+    private const val KEY_CORNER = "design_corner_style"
+    private const val KEY_BORDER = "design_card_border"
+    private const val KEY_TAB_LAYOUT = "design_tab_layout"
+    private const val KEY_MINI_POS = "design_mini_position"
+    private const val KEY_TAB_LABELS = "design_tab_labels"
+    private const val KEY_TAB_FOLD = "design_tab_auto_minimize"
+    private const val KEY_MINI_PROGRESS = "design_mini_progress"
+
+    private fun loadBg(c: Context): ImmersiveBgStyle =
+        prefs(c).getString(KEY_BG, null)?.let { n -> ImmersiveBgStyle.entries.firstOrNull { it.name == n } }
+            ?: ImmersiveBgStyle.DEEP_PRISM
+
+    private fun loadCorner(c: Context): ImmersiveCornerStyle =
+        prefs(c).getString(KEY_CORNER, null)?.let { n -> ImmersiveCornerStyle.entries.firstOrNull { it.name == n } }
+            ?: ImmersiveCornerStyle.MODERN
+
+    private fun loadTabLayout(c: Context): ImmersiveTabLayout =
+        prefs(c).getString(KEY_TAB_LAYOUT, null)?.let { n -> ImmersiveTabLayout.entries.firstOrNull { it.name == n } }
+            ?: ImmersiveTabLayout.SEPARATED
+
+    private fun loadMiniPos(c: Context): ImmersiveMiniPosition =
+        prefs(c).getString(KEY_MINI_POS, null)?.let { n -> ImmersiveMiniPosition.entries.firstOrNull { it.name == n } }
+            ?: ImmersiveMiniPosition.ABOVE_TABS
+
+    var bgStyle by androidx.compose.runtime.mutableStateOf(loadBg(com.music.spotui.di.Graph.app))
+        private set
+
+    var cornerStyle by androidx.compose.runtime.mutableStateOf(loadCorner(com.music.spotui.di.Graph.app))
+        private set
+
+    var cardBorders by androidx.compose.runtime.mutableStateOf(
+        prefs(com.music.spotui.di.Graph.app).getBoolean(KEY_BORDER, true),
+    )
+        private set
+
+    var tabLayout by androidx.compose.runtime.mutableStateOf(loadTabLayout(com.music.spotui.di.Graph.app))
+        private set
+
+    var miniPosition by androidx.compose.runtime.mutableStateOf(loadMiniPos(com.music.spotui.di.Graph.app))
+        private set
+
+    var showTabLabels by androidx.compose.runtime.mutableStateOf(
+        prefs(com.music.spotui.di.Graph.app).getBoolean(KEY_TAB_LABELS, true),
+    )
+        private set
+
+    var tabBarAutoMinimize by androidx.compose.runtime.mutableStateOf(
+        prefs(com.music.spotui.di.Graph.app).getBoolean(KEY_TAB_FOLD, true),
+    )
+        private set
+
+    var miniPlayerProgressBar by androidx.compose.runtime.mutableStateOf(
+        prefs(com.music.spotui.di.Graph.app).getBoolean(KEY_MINI_PROGRESS, true),
+    )
+        private set
+
+    fun setBgStyle(c: Context, value: ImmersiveBgStyle) {
+        bgStyle = value
+        prefs(c).edit().putString(KEY_BG, value.name).apply()
+    }
+
+    fun setCornerStyle(c: Context, value: ImmersiveCornerStyle) {
+        cornerStyle = value
+        prefs(c).edit().putString(KEY_CORNER, value.name).apply()
+    }
+
+    fun setCardBorders(c: Context, value: Boolean) {
+        cardBorders = value
+        prefs(c).edit().putBoolean(KEY_BORDER, value).apply()
+    }
+
+    fun setTabLayout(c: Context, value: ImmersiveTabLayout) {
+        tabLayout = value
+        prefs(c).edit().putString(KEY_TAB_LAYOUT, value.name).apply()
+    }
+
+    fun setMiniPosition(c: Context, value: ImmersiveMiniPosition) {
+        miniPosition = value
+        prefs(c).edit().putString(KEY_MINI_POS, value.name).apply()
+    }
+
+    fun setShowTabLabels(c: Context, value: Boolean) {
+        showTabLabels = value
+        prefs(c).edit().putBoolean(KEY_TAB_LABELS, value).apply()
+    }
+
+    fun setTabBarAutoMinimize(c: Context, value: Boolean) {
+        tabBarAutoMinimize = value
+        prefs(c).edit().putBoolean(KEY_TAB_FOLD, value).apply()
+    }
+
+    fun setMiniPlayerProgressBar(c: Context, value: Boolean) {
+        miniPlayerProgressBar = value
+        prefs(c).edit().putBoolean(KEY_MINI_PROGRESS, value).apply()
     }
 }
 

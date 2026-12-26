@@ -235,7 +235,7 @@ private fun ExpandedTabs(
     // With Liquid Glass on, the lifted pill is a lens refracting the bar's glass and its tabs
     // (recorded below); without it, the plain lifted pill carries the whole motion.
     val page = LocalImmersiveBackdrop.current
-    val glassPill = page != null
+    val glassPill = page != null && com.music.spotui.data.preferences.LiquidGlassPref.config.applyToSelectionPill
     val barGlass = rememberLayerBackdrop()
     val tabRow = rememberLayerBackdrop()
 

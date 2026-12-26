@@ -192,11 +192,14 @@ fun ImmersiveBottomChrome(
     }
     val chrome = LocalImmersiveChrome.current
     val reduceMotion = rememberReduceMotion()
-    val minimized = chrome?.minimized == true
+    val autoMinimize = com.music.spotui.data.preferences.ImmersiveDesignPref.tabBarAutoMinimize
+    val belowTabs = com.music.spotui.data.preferences.ImmersiveDesignPref.miniPosition ==
+        com.music.spotui.data.preferences.ImmersiveMiniPosition.BELOW_TABS
+    val minimized = autoMinimize && chrome?.minimized == true
 
     // A new page starts at its top, with everything showing.
     val route = navController.currentBackStackEntryAsState().value?.destination?.route
-    LaunchedEffect(route) { chrome?.expand() }
+    LaunchedEffect(route, autoMinimize) { if (!autoMinimize || route != null) chrome?.expand() }
 
     val progress = remember { Animatable(if (minimized) 1f else 0f) }
     LaunchedEffect(minimized) {
@@ -239,14 +242,16 @@ fun ImmersiveBottomChrome(
             val tabHeight = tab?.height ?: pillPx
             val miniHeight = mini?.height ?: 0
             val height = max(max(tabHeight, pillPx), if (miniHeight > 0) tabHeight + gapPx + miniHeight else 0)
+            val tabRestY = if (belowTabs && miniHeight > 0) height - miniHeight - gapPx - tabHeight else height - tabHeight
+            val miniRestY = if (belowTabs) height - miniHeight else height - tabHeight - gapPx - miniHeight
             layout(width, height) {
                 // At rest the bar is placed plainly, like the mini player: a glass inside a placement
                 // layer (even an identity one) is not sampled correctly. Only while it folds does it
                 // get the layer for its alpha and scale.
                 if (tab != null && p == 0f) {
-                    tab.place(insetPx, height - tab.height)
+                    tab.place(insetPx, tabRestY)
                 } else {
-                    tab?.placeWithLayer(insetPx, height - tab.height) {
+                    tab?.placeWithLayer(insetPx, lerp(tabRestY.toFloat(), (height - tab.height).toFloat(), p).roundToInt()) {
                     val q = progress.value.coerceIn(0f, 1f)
                     alpha = 1f - q
                     // Shrinks into the pill's corner.
@@ -263,7 +268,7 @@ fun ImmersiveBottomChrome(
                 }
                 mini?.place(
                     x = lerp(0f, inlineX.toFloat(), p).roundToInt(),
-                    y = lerp((height - tabHeight - gapPx - miniHeight).toFloat(), (height - miniHeight).toFloat(), p).roundToInt(),
+                    y = lerp(miniRestY.toFloat(), (height - miniHeight).toFloat(), p).roundToInt(),
                 )
             }
         }
@@ -278,7 +283,7 @@ private fun MinimizedTabPill(selectedTab: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(PILL_SIZE)
-            .immersiveGlassSurface(CircleShape, interactionSource = source)
+            .immersiveGlassSurface(CircleShape, interactionSource = source, surface = GlassSurface.TAB_BAR)
             .clickable(
                 interactionSource = source,
                 indication = null,
