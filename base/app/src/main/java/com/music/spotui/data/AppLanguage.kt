@@ -15,7 +15,7 @@ object AppLanguage {
      * androidResources.localeFilters (build.gradle.kts), so picking one never shows a half-translated app.
      */
     val AVAILABLE: List<String> = listOf(SYSTEM) + listOf(
-        "de", "el", "en", "es", "fr", "it", "ja", "ko", "pl", "pt", "ru", "zh",
+        "de", "el", "en", "es", "fr", "hu", "it", "ja", "ko", "pl", "pt", "ru", "zh",
     ).sortedBy { nativeName(it).lowercase() }
 
     fun current(context: Context): String =

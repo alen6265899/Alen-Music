@@ -48,7 +48,7 @@ android {
     defaultConfig {
         applicationId = "app.myspoti.hangul"
         // One name in every language (the package id app.myspoti.hangul stays, so updates install over it).
-        manifestPlaceholders["appLabel"] = "Myspoti-ex"
+        manifestPlaceholders["appLabel"] = "Alen Music"
         // The adb command line (com.music.spotui.cli): betas and debug builds only.
         manifestPlaceholders["cliEnabled"] = beta.toString()
         minSdk = 29
@@ -76,7 +76,7 @@ android {
     // gates them in build-hangul.ps1): a phone in any other language gets the whole app in English instead of
     // a mix. The same list feeds the system's per-app language setting (res/resources.properties) and AppLanguage.
     androidResources {
-        localeFilters += listOf("en", "ko", "ja", "de", "el", "es", "fr", "it", "pl", "pt", "ru", "zh")
+        localeFilters += listOf("en", "ko", "ja", "de", "el", "es", "fr", "hu", "it", "pl", "pt", "ru", "zh")
         generateLocaleConfig = true
     }
 
@@ -108,7 +108,7 @@ android {
         debug {
             // Installs next to the release apps (own data, own sign-in).
             if (!automixLab) applicationIdSuffix = ".dev"
-            manifestPlaceholders["appLabel"] = if (automixLab) "Myspoti Mix Lab" else "Myspoti dev"
+            manifestPlaceholders["appLabel"] = if (automixLab) "Alen Music Mix Lab" else "Alen Music"
             manifestPlaceholders["cliEnabled"] = "true"
         }
         release {
@@ -119,7 +119,7 @@ android {
             // beta on the test phone without replacing the signed beta installed there.
             if (findProperty("overDev") != null && !automixLab) {
                 applicationIdSuffix = ".dev"
-                manifestPlaceholders["appLabel"] = "Myspoti dev"
+                manifestPlaceholders["appLabel"] = "Alen Music"
             }
             isMinifyEnabled = true
             isShrinkResources = true
