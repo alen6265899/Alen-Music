@@ -43,11 +43,11 @@ android {
     // "-beta", or the Hangul app, as in UpdateChecker.isBeta: one predicate for the label, the adb CLI and the log stripping.
     // Hangul builds stay on the beta side as before, so their Log.d diagnostics remain in the release APK; from 3.0.0
     // their version has no "-hangul", so release.json's app id says it.
-    val beta = findProperty("appVersionName") == null || version.contains("-beta") || version.contains("-hangul.") ||
-        releaseField("applicationId") == "app.myspoti.hangul"
+    val beta = findProperty("appVersionName") == null || version.contains("-beta") || version.contains("-hangul.") || version.contains("-alen.") ||
+        releaseField("applicationId") == "alen.music"
     defaultConfig {
-        applicationId = "app.myspoti.hangul"
-        // One name in every language (the package id app.myspoti.hangul stays, so updates install over it).
+        applicationId = "alen.music"
+        // One name in every language.
         manifestPlaceholders["appLabel"] = "Alen Music"
         // The adb command line (com.music.spotui.cli): betas and debug builds only.
         manifestPlaceholders["cliEnabled"] = beta.toString()

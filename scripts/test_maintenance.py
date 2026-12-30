@@ -23,7 +23,7 @@ class MaintenanceTest(unittest.TestCase):
     def test_changed_package_is_rejected(self):
         with tempfile.TemporaryDirectory() as area:
             root = Path(area); self.fixture(root)
-            path = root/'base/app/build.gradle.kts'; path.write_text(path.read_text().replace('app.myspoti.hangul', 'app.other'))
+            path = root/'base/app/build.gradle.kts'; path.write_text(path.read_text().replace('alen.music', 'app.other'))
             with self.assertRaises(ValueError): maintenance.identity(root)
 
     def test_changed_update_repository_is_rejected(self):

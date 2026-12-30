@@ -146,7 +146,16 @@ object UpdateChecker {
         val version = release.optString("tag_name").removePrefix("v")
         if (hangul ?: hangulChannel(version)) {
             val byName = (0 until assets.length()).map { assets.getJSONObject(it) }.associateBy { it.optString("name") }
-            return listOf("Myspoti-Hangul-$version.apk", "myspoti-ex-$version.apk")
+            val base = version.substringBefore('-')
+            return listOf(
+                "Alen-Music-$version.apk",
+                "Alen-Music-$version-signed.apk",
+                "Alen-Music-$base-signed.apk",
+                "Alen-Music-$base.apk",
+                "alen-music-$version.apk",
+                "Myspoti-Hangul-$version.apk",
+                "myspoti-ex-$version.apk",
+            )
                 .firstNotNullOfOrNull { byName[it] }?.optString("browser_download_url").orEmpty()
         }
         val named = "${if (beta) "Myspoti-Beta" else "Myspoti"}-$version"
@@ -181,11 +190,11 @@ object UpdateChecker {
         .trim()
 
     /** This build is a beta ("2.0.0-beta.1"). */
-    internal fun betaChannel(version: String) = version.contains("-beta") || version.contains("-hangul.")
-    /** A Hangul build ("2.0.1-hangul.9"): it reads the release list as betas do, and takes its releases too. */
-    internal fun hangulChannel(version: String) = version.contains("-hangul.")
-    /** This app is the Hangul build (app.myspoti.hangul, .dev in debug), whatever its version name: 3.0.0 has no "-hangul". */
-    val isHangul get() = BuildConfig.APPLICATION_ID.startsWith("app.myspoti.hangul") || hangulChannel(BuildConfig.VERSION_NAME)
+    internal fun betaChannel(version: String) = version.contains("-beta") || version.contains("-hangul.") || version.contains("-alen.")
+    /** An Alen Music / Hangul build: it reads the release list as betas do, and takes its releases too. */
+    internal fun hangulChannel(version: String) = version.contains("-hangul.") || version.contains("-alen.")
+    /** This app is the Alen Music build (alen.music, .dev in debug), whatever its version name: 3.0.0 has no "-hangul". */
+    val isHangul get() = BuildConfig.APPLICATION_ID.startsWith("alen.music") || hangulChannel(BuildConfig.VERSION_NAME)
     val isBeta get() = betaChannel(BuildConfig.VERSION_NAME) || isHangul
 
     /**

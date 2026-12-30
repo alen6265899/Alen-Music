@@ -1,7 +1,7 @@
 {
-  "version": "2.4.1-hangul.7",
-  "versionCode": 1103,
-  "applicationId": "app.myspoti.hangul",
+  "version": "2.4.2-alen.1",
+  "versionCode": 1104,
+  "applicationId": "alen.music",
   "upstream": "kota-zo/myspoti",
   "upstreamCommit": "95a24e7e4de82ec89d4ec11d5b05b146c44d78e7",
   "deviceValidation": "pending",

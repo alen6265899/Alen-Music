@@ -48,7 +48,7 @@ See [SPOTIFY_PC](https://github.com/ForUltraplayer/SPOTIFY_PC) for the Windows d
 - **On-device offline pronunciation fallback**: Converts missing lines with an on-device dictionary (off by default), following Haneum/Namuwiki conventions (long vowels dropped, `っ` as final `ㅅ`, `ん` as final `ㄴ`).
 - **Per-song lyric sync & title copy**: Adjust timing in **가사 싱크 조절** (0.25 s and 1 s steps, ±60 s) from the lyrics menu, and long-press the song title in the lyrics view to copy it.
 - **YouTube mixed playlists**: Mix YouTube and YouTube Music links into Spotify playlists or phone lists, edit the order locally on-device, and export/import lists as JSON files.
-- **Standalone install & free accounts**: Installs as a separate package (`app.myspoti.hangul`, launcher name **Myspoti-ex**) on Android 10+. Works with free Spotify accounts and follows the phone's language (12 languages).
+- **Standalone install & free accounts**: Installs as a separate package (`alen.music`, launcher name **Alen Music**) on Android 10+. Works with free Spotify accounts and follows the phone's language (12 languages).
 
 ## Installation
 
