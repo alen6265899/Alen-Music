@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ForUltraplayer/SPOTIFY_ANDROID/releases/latest"><img src="https://img.shields.io/github/v/release/ForUltraplayer/SPOTIFY_ANDROID?label=Release&color=22c55e" alt="Latest Release"></a>
+  <a href="https://github.com/alen6265899/Alen-Music/releases/latest"><img src="https://img.shields.io/github/v/release/alen6265899/Alen-Music?label=Release&color=22c55e" alt="Latest Release"></a>
   <img src="https://img.shields.io/badge/Platform-Android%2010%2B-3DDC84" alt="Android 10+">
   <img src="https://img.shields.io/badge/Language-Kotlin-7F52FF" alt="Kotlin">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue" alt="GPL-3.0 License"></a>
@@ -52,7 +52,7 @@ Windows용 데스크톱 버전은 [SPOTIFY_PC](https://github.com/ForUltraplayer
 
 ## 설치
 
-1. [GitHub Releases](https://github.com/ForUltraplayer/SPOTIFY_ANDROID/releases/tag/v2.4.1-hangul.7)에서 `Myspoti-Hangul-2.4.1-hangul.7.apk`를 내려받아 엽니다. Android가 물어보면 앱 설치를 허용하세요. (선택: 같은 릴리스의 `SHA256SUMS.txt`로 파일 무결성을 확인할 수 있습니다.)
+1. [GitHub Releases](https://github.com/alen6265899/Alen-Music/releases/tag/v2.4.1-hangul.7)에서 `Myspoti-Hangul-2.4.1-hangul.7.apk`를 내려받아 엽니다. Android가 물어보면 앱 설치를 허용하세요. (선택: 같은 릴리스의 `SHA256SUMS.txt`로 파일 무결성을 확인할 수 있습니다.)
 2. **Log in with Spotify**로 로그인합니다.
 3. 곡을 재생하고 가사 화면을 열면 일본어 줄 아래에 한글 발음이 표시됩니다.
 
@@ -145,7 +145,7 @@ release 빌드에는 서명 설정(`MYSPOTI_KEYSTORE`, `MYSPOTI_KEYSTORE_PASSWOR
 - 원본 Myspoti의 광고 차단과 다운로드 확장 기능이 그대로 들어 있습니다. 광고 차단은 [Spotify 이용 약관](https://www.spotify.com/kr-ko/legal/end-user-agreement/)에 어긋나며 Spotify가 계정을 제한할 수 있습니다. 사용에 따른 책임은 사용자에게 있습니다.
 - 가사와 한글 발음 자료의 권리는 각 권리자에게 있습니다. 이 프로젝트는 가사를 배포하지 않고 사용자의 기기에서만 조회하고 저장합니다.
 - YouTube 재생에는 YouTube 이용 약관이 적용됩니다.
-- 권리자가 요청하면 해당 부분을 내립니다. [이슈](https://github.com/ForUltraplayer/SPOTIFY_ANDROID/issues)로 연락해 주세요.
+- 권리자가 요청하면 해당 부분을 내립니다. [이슈](https://github.com/alen6265899/Alen-Music/issues)로 연락해 주세요.
 
 ## 원본 및 라이선스
 

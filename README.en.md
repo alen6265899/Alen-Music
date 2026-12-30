@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ForUltraplayer/SPOTIFY_ANDROID/releases/latest"><img src="https://img.shields.io/github/v/release/ForUltraplayer/SPOTIFY_ANDROID?label=Release&color=22c55e" alt="Latest Release"></a>
+  <a href="https://github.com/alen6265899/Alen-Music/releases/latest"><img src="https://img.shields.io/github/v/release/alen6265899/Alen-Music?label=Release&color=22c55e" alt="Latest Release"></a>
   <img src="https://img.shields.io/badge/Platform-Android%2010%2B-3DDC84" alt="Android 10+">
   <img src="https://img.shields.io/badge/Language-Kotlin-7F52FF" alt="Kotlin">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue" alt="GPL-3.0 License"></a>
@@ -52,7 +52,7 @@ See [SPOTIFY_PC](https://github.com/ForUltraplayer/SPOTIFY_PC) for the Windows d
 
 ## Installation
 
-1. Download and open `Myspoti-Hangul-2.4.1-hangul.7.apk` from [GitHub Releases](https://github.com/ForUltraplayer/SPOTIFY_ANDROID/releases/tag/v2.4.1-hangul.7). Allow app installs if Android prompts you. (Optional: verify integrity against `SHA256SUMS.txt` in the same release.)
+1. Download and open `Myspoti-Hangul-2.4.1-hangul.7.apk` from [GitHub Releases](https://github.com/alen6265899/Alen-Music/releases/tag/v2.4.1-hangul.7). Allow app installs if Android prompts you. (Optional: verify integrity against `SHA256SUMS.txt` in the same release.)
 2. Sign in with **Log in with Spotify**.
 3. Play a song and open the lyrics view to see Hangul pronunciation beneath each Japanese line.
 
@@ -145,7 +145,7 @@ See [upstream maintenance](docs/MAINTENANCE.md) (Korean) for release detection, 
 - The ad-blocking and download-source extensions of the original Myspoti are retained as is. Blocking ads violates the [Spotify Terms of Use](https://www.spotify.com/us/legal/end-user-agreement/), and Spotify may restrict accounts that do so. Use it at your own risk.
 - Lyrics and Hangul readings belong to their respective rights holders. This project does not distribute lyrics; they are only looked up and cached on your own device.
 - YouTube playback is subject to the YouTube Terms of Service.
-- Parts will be taken down upon request from a rights holder. Please reach out via [Issues](https://github.com/ForUltraplayer/SPOTIFY_ANDROID/issues).
+- Parts will be taken down upon request from a rights holder. Please reach out via [Issues](https://github.com/alen6265899/Alen-Music/issues).
 
 ## Origin and License
 
