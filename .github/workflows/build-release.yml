@@ -1,0 +1,145 @@
+name: Build & Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (pl. v2.4.2-alen.1). Ha üres, a release.json verzióját használja.'
+        required: false
+        type: string
+      create_release:
+        description: 'Töltse fel az APK-t a GitHub Release-be'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Read version from release.json
+        id: meta
+        run: |
+          VERSION=$(python3 -c "import json; print(json.load(open('release.json'))['version'])")
+          VERSION_CODE=$(python3 -c "import json; print(json.load(open('release.json'))['versionCode'])")
+          if [ -n "${{ github.event.inputs.tag }}" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="v${VERSION}"
+          fi
+          CLEAN_VERSION="${TAG#v}"
+          echo "version=${CLEAN_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Building ${TAG} (versionName=${CLEAN_VERSION}, versionCode=${VERSION_CODE})"
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: 'false'
+
+      - name: Install Android SDK 37 and build-tools 36
+        run: yes | sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+
+      - name: Decode release keystore (if configured)
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MYSPOTI_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.MYSPOTI_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MYSPOTI_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.MYSPOTI_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            KEYSTORE_PATH="${RUNNER_TEMP}/release.keystore"
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+            echo "MYSPOTI_KEYSTORE=${KEYSTORE_PATH}" >> "$GITHUB_ENV"
+            echo "MYSPOTI_KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "MYSPOTI_KEY_ALIAS=${KEY_ALIAS}" >> "$GITHUB_ENV"
+            echo "MYSPOTI_KEY_PASSWORD=${KEY_PASSWORD}" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "Using release keystore from repository secrets."
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "No release keystore secrets configured; falling back to debug signing key."
+          fi
+
+      - name: Build release APK
+        working-directory: base
+        env:
+          MYSPOTI_UPDATE_REPO: ${{ github.repository }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --no-daemon \
+            -PappVersionName="${{ steps.meta.outputs.version }}" \
+            -PappVersionCode="${{ steps.meta.outputs.version_code }}" \
+            -Dkotlin.daemon.jvmargs=-Xmx3072m \
+            -Dorg.gradle.jvmargs=-Xmx4096m
+
+      - name: Prepare APK asset
+        id: asset
+        run: |
+          SRC="base/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$SRC" ]; then
+            SRC=$(find base/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)
+          fi
+          if [ -z "$SRC" ] || [ ! -f "$SRC" ]; then
+            echo "Error: No release APK found!"
+            exit 1
+          fi
+          VERSION="${{ steps.meta.outputs.version }}"
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            APK_NAME="Alen-Music-${VERSION}-signed.apk"
+          else
+            APK_NAME="Alen-Music-${VERSION}.apk"
+          fi
+          mkdir -p dist
+          cp "$SRC" "dist/${APK_NAME}"
+          sha256sum "dist/${APK_NAME}" > "dist/${APK_NAME}.sha256"
+          echo "apk_path=dist/${APK_NAME}" >> "$GITHUB_OUTPUT"
+          echo "sha_path=dist/${APK_NAME}.sha256" >> "$GITHUB_OUTPUT"
+          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+          ls -lh dist/
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.asset.outputs.apk_name }}
+          path: dist/*
+
+      - name: Publish APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/') || github.event.inputs.create_release == 'true' || github.event.inputs.create_release == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          APK="${{ steps.asset.outputs.apk_path }}"
+          SHA="${{ steps.asset.outputs.sha_path }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release ${TAG} exists; uploading APK with --clobber..."
+            gh release upload "$TAG" "$APK" "$SHA" --clobber
+          else
+            echo "Creating release ${TAG}..."
+            gh release create "$TAG" "$APK" "$SHA" \
+              --title "Alen Music ${TAG}" \
+              --generate-notes
+          fi
