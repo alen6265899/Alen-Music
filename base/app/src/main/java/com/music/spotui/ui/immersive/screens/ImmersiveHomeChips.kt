@@ -6,6 +6,7 @@
 package com.music.spotui.ui.immersive.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -64,23 +65,53 @@ internal fun ImmersiveChip(
     onClick: () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
+    val accentStyle = com.music.spotui.data.preferences.ImmersiveDesignPref.accentChips
+    val accent = Immersive.Accent
+    val onAccent = if (accent.red * 0.299f + accent.green * 0.587f + accent.blue * 0.114f > 0.62f) {
+        androidx.compose.ui.graphics.Color.Black
+    } else {
+        androidx.compose.ui.graphics.Color.White
+    }
+    val bgColor = when {
+        selected && accentStyle -> accent
+        selected -> Immersive.Text
+        else -> Immersive.Raised
+    }
+    val borderColor = when {
+        selected && accentStyle -> accent.copy(alpha = 0.85f)
+        selected -> Immersive.Text.copy(alpha = 0.15f)
+        com.music.spotui.data.preferences.ImmersiveDesignPref.cardBorders -> Immersive.CardBorder
+        else -> androidx.compose.ui.graphics.Color.Transparent
+    }
+    val textColor = when {
+        selected && accentStyle -> onAccent
+        selected -> Immersive.Page
+        else -> Immersive.Text
+    }
     Box(
         modifier = Modifier
             .clip(shape)
-            .background(if (selected) Immersive.Text else Immersive.Raised)
+            .background(bgColor)
+            .then(
+                if (borderColor != androidx.compose.ui.graphics.Color.Transparent) {
+                    Modifier.border(1.dp, borderColor, shape)
+                } else {
+                    Modifier
+                },
+            )
             // Only a pill that is not already selected has anything to report: re-tapping the
             // current one changes nothing, so buzzing for it would be feedback for a no-op.
             .clickable(role = Role.Button) {
                 if (!selected) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onClick()
             }
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 13.dp, vertical = 7.dp),
     ) {
         Text(
             text = label,
             style = Immersive.Subhead.copy(
-                color = if (selected) Immersive.Page else Immersive.Text,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                color = textColor,
+                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Medium,
             ),
             maxLines = 1,
         )

@@ -85,12 +85,13 @@ fun immersiveTabBarHeight(): androidx.compose.ui.unit.Dp =
 /** The bar's own height: a 25 dp glyph, the gap, an 11 sp label, the tab padding and the pill inset. */
 private val TabBarContentHeight = (PILL_INSET + TAB_VERTICAL_PADDING) * 2 + 25.dp + TAB_ICON_LABEL_GAP + 14.dp
 
-private val TabLabel = TextStyle(
-    fontFamily = ImmersiveSans,
-    fontSize = 11.sp,
-    lineHeight = 14.sp,
-    fontWeight = FontWeight.Medium,
-)
+private val TabLabel: TextStyle
+    get() = TextStyle(
+        fontFamily = ImmersiveSans,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        fontWeight = FontWeight.Medium,
+    )
 
 /**
  * The Immersive look's floating tab bar: a frosted pill with Home and Library, and Search in a

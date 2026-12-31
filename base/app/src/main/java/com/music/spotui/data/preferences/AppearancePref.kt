@@ -57,19 +57,60 @@ object DynamicColorPref {
 }
 
 /**
- * "App font": Myspoti's own fonts (Manrope in the Classic look, Inter in the Immersive one, the
- * default) or the phone's system font. No font is bundled for it: the system one is the phone's.
+ * Selectable app fonts: built-in open-source typefaces (all with full Hungarian diacritic support)
+ * plus the phone's system font families. [DEFAULT] keeps each look's signature font
+ * (Manrope in Classic, Inter in Immersive).
+ */
+enum class AppFont(val key: String) {
+    DEFAULT("default"),
+    MANROPE("manrope"),
+    INTER("inter"),
+    PLUS_JAKARTA("plus_jakarta"),
+    OUTFIT("outfit"),
+    SPACE_GROTESK("space_grotesk"),
+    LORA("lora"),
+    JETBRAINS_MONO("jetbrains_mono"),
+    SYSTEM_SANS("system_sans"),
+    SYSTEM_SERIF("system_serif"),
+    SYSTEM_MONO("system_mono");
+
+    companion object {
+        fun of(key: String?): AppFont = entries.firstOrNull { it.key == key } ?: DEFAULT
+    }
+}
+
+/**
+ * "App font": picks the typeface used everywhere across both looks. Compose state, so every
+ * screen and bar redraws immediately when changed.
  */
 object AppFontPref {
     private const val KEY = "system_font"
+    private const val KEY_FONT = "app_font_choice"
 
-    /** True: the phone's system font everywhere in the app. */
-    var system by mutableStateOf(prefs(com.music.spotui.di.Graph.app).getBoolean(KEY, false))
+    private fun load(c: Context): AppFont {
+        val p = prefs(c)
+        val saved = p.getString(KEY_FONT, null)
+        if (saved != null) return AppFont.of(saved)
+        return if (p.getBoolean(KEY, false)) AppFont.SYSTEM_SANS else AppFont.DEFAULT
+    }
+
+    /** Currently selected font family across the app. */
+    var current by mutableStateOf(load(com.music.spotui.di.Graph.app))
         private set
 
+    /** True when the phone's system sans-serif font is selected (legacy compatibility). */
+    val system: Boolean get() = current == AppFont.SYSTEM_SANS
+
+    fun set(c: Context, value: AppFont) {
+        current = value
+        prefs(c).edit()
+            .putString(KEY_FONT, value.key)
+            .putBoolean(KEY, value == AppFont.SYSTEM_SANS)
+            .apply()
+    }
+
     fun set(c: Context, value: Boolean) {
-        system = value
-        prefs(c).edit().putBoolean(KEY, value).apply()
+        set(c, if (value) AppFont.SYSTEM_SANS else AppFont.DEFAULT)
     }
 }
 

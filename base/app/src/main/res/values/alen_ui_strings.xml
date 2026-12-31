@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- Original creator attribution -->
+    <string name="about_credits_title">About &amp; Credits</string>
+    <string name="about_credits_original_title">Originally created by kota-zo (Myspoti)</string>
+    <string name="about_credits_original_detail">Alen Music is built upon the open-source Myspoti project. Tap to view the original repository on GitHub.</string>
+    <string name="about_credits_alen_detail">Customized Alen Music edition — Glass Studio, selectable fonts, and enhanced UI.</string>
+
+    <!-- Font selector -->
+    <string name="settings_font_title">Font</string>
+    <string name="settings_font_detail">Choose the typeface used across Alen Music</string>
+    <string name="font_preview_label">LIVE PREVIEW</string>
+    <string name="font_preview_sample_title">Midnight Echoes</string>
+    <string name="font_preview_sample_artist">Alen Music • Árvíztűrő tükörfúrógép</string>
+    <string name="font_preview_sample_lyric">Feel the rhythm glowing through the dark</string>
+
+    <string name="font_default_title">Look Default</string>
+    <string name="font_default_detail">Manrope in Classic, Inter in Immersive</string>
+    <string name="font_manrope_title">Manrope</string>
+    <string name="font_manrope_detail">Balanced geometric sans-serif</string>
+    <string name="font_inter_title">Inter</string>
+    <string name="font_inter_detail">Clean optical-size UI sans-serif</string>
+    <string name="font_plus_jakarta_title">Plus Jakarta Sans</string>
+    <string name="font_plus_jakarta_detail">Modern, crisp rounded geometry</string>
+    <string name="font_outfit_title">Outfit</string>
+    <string name="font_outfit_detail">Sleek contemporary display sans</string>
+    <string name="font_space_grotesk_title">Space Grotesk</string>
+    <string name="font_space_grotesk_detail">Futuristic neo-grotesque character</string>
+    <string name="font_lora_title">Lora</string>
+    <string name="font_lora_detail">Elegant warm editorial serif</string>
+    <string name="font_jetbrains_mono_title">JetBrains Mono</string>
+    <string name="font_jetbrains_mono_detail">Technical monospace aesthetic</string>
+    <string name="font_system_sans_title">System Sans</string>
+    <string name="font_system_sans_detail">Your phone\'s default font</string>
+    <string name="font_system_serif_title">System Serif</string>
+    <string name="font_system_serif_detail">Classic device serif style</string>
+    <string name="font_system_mono_title">System Mono</string>
+    <string name="font_system_mono_detail">Fixed-width device font</string>
+
+    <!-- New appearance & UI options -->
+    <string name="design_bg_emerald">Emerald</string>
+    <string name="design_bg_ocean">Ocean</string>
+    <string name="design_mini_progress_title">Mini-player progress bar</string>
+    <string name="design_mini_progress_detail">Shows a slim accent progress line along the bottom of the mini player</string>
+    <string name="design_quick_actions_title">Home quick actions</string>
+    <string name="design_quick_actions_detail">Shortcuts for Recents, Downloads, Equalizer and Recap below the filters</string>
+    <string name="design_ambient_glow_title">Home ambient glow</string>
+    <string name="design_ambient_glow_detail">Soft accent gradient glow behind the top of the Home screen</string>
+    <string name="design_accent_chips_title">Accent filter chips</string>
+    <string name="design_accent_chips_detail">Highlight selected filter chips with your active accent color</string>
+    <string name="design_live_preview">THEME PREVIEW</string>
+    <string name="design_live_preview_song">Alen Music Studio</string>
+    <string name="design_live_preview_meta">Live look • %1$s • %2$s</string>
+
+    <!-- Quick actions -->
+    <string name="quick_action_recent">Recents</string>
+    <string name="quick_action_downloads">Downloads</string>
+    <string name="quick_action_eq">EQ</string>
+    <string name="quick_action_recap">Recap</string>
+</resources>

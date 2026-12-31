@@ -437,6 +437,8 @@ enum class ImmersiveBgStyle(val pageHex: Long, val raisedHex: Long) {
     DEEP_PRISM(0xFF06060C, 0xFF13131E),
     MIDNIGHT_SLATE(0xFF0A0F18, 0xFF161F2E),
     VELVET_PLUM(0xFF0D0814, 0xFF1B1226),
+    EMERALD_NOIR(0xFF040D0A, 0xFF0E1F19),
+    OCEAN_DEEP(0xFF040914, 0xFF0E1A2E),
     PURE_BLACK(0xFF000000, 0xFF141418),
 }
 
@@ -465,6 +467,9 @@ object ImmersiveDesignPref {
     private const val KEY_TAB_LABELS = "design_tab_labels"
     private const val KEY_TAB_FOLD = "design_tab_auto_minimize"
     private const val KEY_MINI_PROGRESS = "design_mini_progress"
+    private const val KEY_QUICK_ACTIONS = "design_quick_actions"
+    private const val KEY_AMBIENT_GLOW = "design_ambient_glow"
+    private const val KEY_ACCENT_CHIPS = "design_accent_chips"
 
     private fun loadBg(c: Context): ImmersiveBgStyle =
         prefs(c).getString(KEY_BG, null)?.let { n -> ImmersiveBgStyle.entries.firstOrNull { it.name == n } }
@@ -514,6 +519,21 @@ object ImmersiveDesignPref {
     )
         private set
 
+    var showQuickActions by androidx.compose.runtime.mutableStateOf(
+        prefs(com.music.spotui.di.Graph.app).getBoolean(KEY_QUICK_ACTIONS, true),
+    )
+        private set
+
+    var homeAmbientGlow by androidx.compose.runtime.mutableStateOf(
+        prefs(com.music.spotui.di.Graph.app).getBoolean(KEY_AMBIENT_GLOW, true),
+    )
+        private set
+
+    var accentChips by androidx.compose.runtime.mutableStateOf(
+        prefs(com.music.spotui.di.Graph.app).getBoolean(KEY_ACCENT_CHIPS, true),
+    )
+        private set
+
     fun setBgStyle(c: Context, value: ImmersiveBgStyle) {
         bgStyle = value
         prefs(c).edit().putString(KEY_BG, value.name).apply()
@@ -552,6 +572,21 @@ object ImmersiveDesignPref {
     fun setMiniPlayerProgressBar(c: Context, value: Boolean) {
         miniPlayerProgressBar = value
         prefs(c).edit().putBoolean(KEY_MINI_PROGRESS, value).apply()
+    }
+
+    fun setShowQuickActions(c: Context, value: Boolean) {
+        showQuickActions = value
+        prefs(c).edit().putBoolean(KEY_QUICK_ACTIONS, value).apply()
+    }
+
+    fun setHomeAmbientGlow(c: Context, value: Boolean) {
+        homeAmbientGlow = value
+        prefs(c).edit().putBoolean(KEY_AMBIENT_GLOW, value).apply()
+    }
+
+    fun setAccentChips(c: Context, value: Boolean) {
+        accentChips = value
+        prefs(c).edit().putBoolean(KEY_ACCENT_CHIPS, value).apply()
     }
 }
 

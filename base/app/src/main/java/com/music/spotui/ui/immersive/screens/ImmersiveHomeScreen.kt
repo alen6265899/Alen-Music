@@ -7,6 +7,7 @@ package com.music.spotui.ui.immersive.screens
 
 import com.music.spotui.ui.immersive.shell.immersiveHazeSource
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import com.music.spotui.ui.components.arrivingRow
@@ -20,6 +21,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -151,6 +157,22 @@ fun ImmersiveHomeScreen(navController: NavController) {
     }
 
     Box(Modifier.fillMaxSize().background(Immersive.Page)) {
+        if (com.music.spotui.data.preferences.ImmersiveDesignPref.homeAmbientGlow) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(290.dp)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            colors = listOf(
+                                Immersive.Accent.copy(alpha = 0.22f),
+                                Immersive.Accent.copy(alpha = 0.06f),
+                                androidx.compose.ui.graphics.Color.Transparent,
+                            ),
+                        ),
+                    ),
+            )
+        }
         LazyColumn(
             state = listState,
             // The greeting is the floating header's own title, so the feed starts right under it
@@ -170,6 +192,11 @@ fun ImmersiveHomeScreen(navController: NavController) {
                     podcasts = Features.PODCASTS,
                     select = homeViewModel::selectFacet,
                 )
+            }
+            if (com.music.spotui.data.preferences.ImmersiveDesignPref.showQuickActions) {
+                item(key = "home:quick-actions") {
+                    ImmersiveHomeQuickActions(navController)
+                }
             }
             when {
                 feed != null && feed.sections.isNotEmpty() -> {
@@ -251,6 +278,70 @@ private fun WhatsNewBell(size: androidx.compose.ui.unit.Dp, onClick: () -> Unit)
             tint = Immersive.Text,
             modifier = Modifier.size(size * 0.55f),
         )
+    }
+}
+
+/** Compact quick-action pill strip on Home for instant access to Recents, Downloads, EQ and Recap. */
+@Composable
+private fun ImmersiveHomeQuickActions(navController: NavController) {
+    val actions = listOf(
+        Triple(Icons.Rounded.History, R.string.quick_action_recent, Routes.Recent.route),
+        Triple(Icons.Rounded.Download, R.string.quick_action_downloads, Routes.Downloads.route),
+        Triple(Icons.Rounded.GraphicEq, R.string.quick_action_eq, Routes.Equalizer.route),
+        Triple(Icons.Rounded.AutoAwesome, R.string.quick_action_recap, Routes.Recap.route),
+    )
+    val bordered = com.music.spotui.data.preferences.ImmersiveDesignPref.cardBorders
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(
+        com.music.spotui.data.preferences.ImmersiveDesignPref.cornerStyle.buttonDp.dp.coerceAtMost(18.dp),
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Immersive.Gutter, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        actions.forEach { (icon, labelRes, route) ->
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(shape)
+                    .background(Immersive.Raised.copy(alpha = 0.88f))
+                    .then(
+                        if (bordered) Modifier.border(1.dp, Immersive.CardBorder, shape)
+                        else Modifier,
+                    )
+                    .immersiveClickable(onClick = { navController.navigate(route) })
+                    .padding(vertical = 10.dp, horizontal = 4.dp),
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(Immersive.Accent.copy(alpha = 0.16f)),
+                ) {
+                    androidx.compose.material3.Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = Immersive.Accent,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+                Text(
+                    text = stringResource(labelRes),
+                    style = Immersive.Caption.copy(
+                        color = Immersive.Text,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 5.dp),
+                )
+            }
+        }
     }
 }
 

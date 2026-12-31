@@ -12,16 +12,23 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Extension
@@ -34,6 +41,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,13 +58,16 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -75,7 +86,7 @@ import com.music.spotui.ui.screens.shareDiagnosticReport
 import kotlinx.coroutines.launch
 
 /** Where the Immersive Settings are: the list of categories, one category, or a choice inside it. */
-private enum class SettingsPage { Root, Playback, Sources, Lyrics, StreamingWifi, StreamingCell, Crossfade, Downloads, DownloadQuality, Storage, Data, Display, LiquidGlass, Look, Rotation, Language, LyricsLanguage, App, Accounts }
+private enum class SettingsPage { Root, Playback, Sources, Lyrics, StreamingWifi, StreamingCell, Crossfade, Downloads, DownloadQuality, Storage, Data, Display, Font, LiquidGlass, Look, Rotation, Language, LyricsLanguage, App, Accounts }
 
 private val StreamingChoices = listOf(
     Triple(StreamingQuality.AUTO, R.string.quality_streaming_auto, R.string.quality_streaming_auto_detail),
@@ -145,6 +156,7 @@ fun ImmersiveSettingsScreen(navController: NavController) {
             SettingsPage.Storage -> StoragePage(back)
             SettingsPage.Data -> DataPage(back)
             SettingsPage.Display -> DisplayPage(open, back)
+            SettingsPage.Font -> FontPage(back)
             SettingsPage.LiquidGlass -> LiquidGlassSettingsPage(back)
             SettingsPage.Look -> LookPage(back)
             SettingsPage.Rotation -> RotationPage(back)
@@ -206,10 +218,9 @@ private fun SettingsRoot(navController: NavController, open: (SettingsPage) -> U
         immersiveBlock("studio-hero") {
             val lgCfg = com.music.spotui.data.preferences.LiquidGlassPref.config
             val bgSt = com.music.spotui.data.preferences.ImmersiveDesignPref.bgStyle
-            val cornerSt = com.music.spotui.data.preferences.ImmersiveDesignPref.cornerStyle
+            val activeFont = com.music.spotui.data.preferences.AppFontPref.current
             val heroShape = Immersive.Card
-            Row(
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            androidx.compose.foundation.layout.Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(heroShape)
@@ -219,42 +230,83 @@ private fun SettingsRoot(navController: NavController, open: (SettingsPage) -> U
                         ),
                     )
                     .border(1.dp, Immersive.Accent.copy(alpha = 0.45f), heroShape)
-                    .clickable { open(SettingsPage.LiquidGlass) }
-                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
-                Box(
-                    contentAlignment = androidx.compose.ui.Alignment.Center,
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(Immersive.Accent.copy(alpha = 0.22f)),
+                Row(
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().clickable { open(SettingsPage.LiquidGlass) },
                 ) {
-                    androidx.compose.material3.Icon(
-                        Icons.Rounded.Palette,
+                    Image(
+                        painter = painterResource(R.drawable.alen_music_logo),
                         contentDescription = null,
-                        tint = Immersive.Accent,
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(androidx.compose.ui.graphics.Color(0xFF06060C))
+                            .border(1.dp, Immersive.Accent.copy(alpha = 0.35f), RoundedCornerShape(12.dp)),
                     )
+                    androidx.compose.foundation.layout.Spacer(Modifier.size(14.dp))
+                    androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                        Text(
+                            text = "Alen Music Studio",
+                            style = Immersive.BodyStrong.copy(fontSize = 17.sp),
+                        )
+                        Text(
+                            text = "${stringResource(liquidGlassPresetLabel(lgCfg.preset))} • ${stringResource(com.music.spotui.ui.theme.AppFonts.labelRes(activeFont))} • ${bgSt.name.lowercase().replace('_', ' ')}",
+                            style = Immersive.Caption.copy(color = Immersive.TextSecondary),
+                            maxLines = 1,
+                        )
+                    }
                 }
-                androidx.compose.foundation.layout.Spacer(Modifier.size(14.dp))
-                androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.settings_liquid_glass_title),
-                        style = Immersive.BodyStrong,
-                    )
-                    Text(
-                        text = "${stringResource(liquidGlassPresetLabel(lgCfg.preset))} • ${bgSt.name.lowercase().replace('_', ' ')} • ${cornerSt.name.lowercase()}",
-                        style = Immersive.Caption.copy(color = Immersive.TextSecondary),
-                        maxLines = 1,
-                    )
-                }
-                TextButton(onClick = { open(SettingsPage.Display) }) {
-                    Text(stringResource(R.string.settings_section_display), color = Immersive.Accent)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                ) {
+                    listOf(
+                        Triple(Icons.Rounded.Palette, R.string.settings_section_display, SettingsPage.Display),
+                        Triple(Icons.Rounded.TextFields, R.string.settings_font_title, SettingsPage.Font),
+                        Triple(Icons.Rounded.GraphicEq, R.string.settings_liquid_glass_title, SettingsPage.LiquidGlass),
+                    ).forEach { (icon, labelRes, target) ->
+                        Row(
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(50))
+                                .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.10f))
+                                .border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
+                                .clickable { open(target) }
+                                .padding(vertical = 8.dp, horizontal = 6.dp),
+                        ) {
+                            androidx.compose.material3.Icon(
+                                icon,
+                                contentDescription = null,
+                                tint = Immersive.Accent,
+                                modifier = Modifier.size(15.dp),
+                            )
+                            androidx.compose.foundation.layout.Spacer(Modifier.size(5.dp))
+                            Text(
+                                text = stringResource(labelRes),
+                                style = Immersive.Caption.copy(color = Immersive.Text, fontWeight = FontWeight.Medium),
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
                 }
             }
         }
         immersiveGroup("appearance", headerRes = R.string.settings_section_display) {
             row { ImmersiveGroupRow(stringResource(R.string.settings_section_display), icon = Icons.Rounded.Palette, chevron = true, onClick = { open(SettingsPage.Display) }) }
+            row {
+                ImmersiveGroupRow(
+                    stringResource(R.string.settings_font_title),
+                    icon = Icons.Rounded.TextFields,
+                    value = stringResource(com.music.spotui.ui.theme.AppFonts.labelRes(com.music.spotui.data.preferences.AppFontPref.current)),
+                    chevron = true,
+                    onClick = { open(SettingsPage.Font) },
+                )
+            }
             row {
                 ImmersiveGroupRow(
                     stringResource(R.string.settings_liquid_glass_title),
@@ -905,6 +957,94 @@ private fun DisplayPage(open: (SettingsPage) -> Unit, back: () -> Unit) {
     val language = remember { com.music.spotui.data.AppLanguage.current(ctx) }
     val auto = stringResource(R.string.language_auto)
     ImmersivePage(title = stringResource(R.string.settings_section_display), onBack = back) {
+        immersiveBlock("theme-preview") {
+            val activeFont = com.music.spotui.data.preferences.AppFontPref.current
+            val cornerSt = com.music.spotui.data.preferences.ImmersiveDesignPref.cornerStyle
+            val bordered = com.music.spotui.data.preferences.ImmersiveDesignPref.cardBorders
+            val glow = com.music.spotui.data.preferences.ImmersiveDesignPref.homeAmbientGlow
+            val shape = Immersive.Card
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .background(Immersive.Raised)
+                    .then(
+                        if (glow) Modifier.background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(Immersive.Accent.copy(alpha = 0.25f), androidx.compose.ui.graphics.Color.Transparent),
+                            ),
+                        ) else Modifier,
+                    )
+                    .then(
+                        if (bordered) Modifier.border(1.dp, Immersive.Accent.copy(alpha = 0.35f), shape)
+                        else Modifier,
+                    )
+                    .padding(16.dp),
+            ) {
+                androidx.compose.foundation.layout.Column {
+                    Text(
+                        stringResource(R.string.design_live_preview),
+                        style = Immersive.Caption.copy(color = Immersive.Accent, fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
+                    )
+                    Row(
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        modifier = Modifier.padding(top = 10.dp),
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.alen_music_logo),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(46.dp)
+                                .clip(RoundedCornerShape(cornerSt.buttonDp.dp.coerceAtMost(14.dp)))
+                                .background(androidx.compose.ui.graphics.Color(0xFF06060C)),
+                        )
+                        androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
+                        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.design_live_preview_song),
+                                style = Immersive.BodyStrong.copy(fontSize = 16.sp),
+                                maxLines = 1,
+                            )
+                            Text(
+                                stringResource(
+                                    R.string.design_live_preview_meta,
+                                    stringResource(com.music.spotui.ui.theme.AppFonts.labelRes(activeFont)),
+                                    cornerSt.name.lowercase(),
+                                ),
+                                style = Immersive.Caption.copy(color = Immersive.TextSecondary),
+                                maxLines = 1,
+                            )
+                        }
+                        Box(
+                            contentAlignment = androidx.compose.ui.Alignment.Center,
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(Immersive.Accent),
+                        ) {
+                            androidx.compose.material3.Icon(
+                                Icons.Rounded.PlayArrow,
+                                contentDescription = null,
+                                tint = androidx.compose.ui.graphics.Color.Black,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                    if (com.music.spotui.data.preferences.ImmersiveDesignPref.miniPlayerProgressBar) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(top = 12.dp)
+                                .height(3.dp)
+                                .clip(CircleShape)
+                                .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.14f)),
+                        ) {
+                            Box(Modifier.fillMaxWidth(0.62f).height(3.dp).clip(CircleShape).background(Immersive.Accent))
+                        }
+                    }
+                }
+            }
+        }
         immersiveGroup("look") {
             row {
                 ImmersiveGroupRow(
@@ -920,8 +1060,13 @@ private fun DisplayPage(open: (SettingsPage) -> Unit, back: () -> Unit) {
                     onChecked = { com.music.spotui.data.preferences.DynamicColorPref.set(ctx, it) }, detail = stringResource(R.string.settings_dynamic_color_detail))
             }
             row {
-                ImmersiveSwitchRow(stringResource(R.string.settings_system_font_title), checked = com.music.spotui.data.preferences.AppFontPref.system,
-                    onChecked = { com.music.spotui.data.preferences.AppFontPref.set(ctx, it) }, detail = stringResource(R.string.settings_system_font_detail))
+                ImmersiveGroupRow(
+                    stringResource(R.string.settings_font_title),
+                    value = stringResource(com.music.spotui.ui.theme.AppFonts.labelRes(com.music.spotui.data.preferences.AppFontPref.current)),
+                    detail = stringResource(R.string.settings_font_detail),
+                    chevron = true,
+                    onClick = { open(SettingsPage.Font) },
+                )
             }
         }
         immersiveGroup("display") {
@@ -963,6 +1108,38 @@ private fun DisplayPage(open: (SettingsPage) -> Unit, back: () -> Unit) {
                         checked = com.music.spotui.data.preferences.ImmersiveDesignPref.cardBorders,
                         onChecked = { com.music.spotui.data.preferences.ImmersiveDesignPref.setCardBorders(ctx, it) },
                         detail = stringResource(R.string.design_card_borders_detail),
+                    )
+                }
+                row {
+                    ImmersiveSwitchRow(
+                        stringResource(R.string.design_mini_progress_title),
+                        checked = com.music.spotui.data.preferences.ImmersiveDesignPref.miniPlayerProgressBar,
+                        onChecked = { com.music.spotui.data.preferences.ImmersiveDesignPref.setMiniPlayerProgressBar(ctx, it) },
+                        detail = stringResource(R.string.design_mini_progress_detail),
+                    )
+                }
+                row {
+                    ImmersiveSwitchRow(
+                        stringResource(R.string.design_quick_actions_title),
+                        checked = com.music.spotui.data.preferences.ImmersiveDesignPref.showQuickActions,
+                        onChecked = { com.music.spotui.data.preferences.ImmersiveDesignPref.setShowQuickActions(ctx, it) },
+                        detail = stringResource(R.string.design_quick_actions_detail),
+                    )
+                }
+                row {
+                    ImmersiveSwitchRow(
+                        stringResource(R.string.design_ambient_glow_title),
+                        checked = com.music.spotui.data.preferences.ImmersiveDesignPref.homeAmbientGlow,
+                        onChecked = { com.music.spotui.data.preferences.ImmersiveDesignPref.setHomeAmbientGlow(ctx, it) },
+                        detail = stringResource(R.string.design_ambient_glow_detail),
+                    )
+                }
+                row {
+                    ImmersiveSwitchRow(
+                        stringResource(R.string.design_accent_chips_title),
+                        checked = com.music.spotui.data.preferences.ImmersiveDesignPref.accentChips,
+                        onChecked = { com.music.spotui.data.preferences.ImmersiveDesignPref.setAccentChips(ctx, it) },
+                        detail = stringResource(R.string.design_accent_chips_detail),
                     )
                 }
                 row {
@@ -1103,26 +1280,165 @@ private fun DesignBgRow(
 ) {
     androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
         Text(stringResource(R.string.design_bg_style_title), style = Immersive.Body)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(top = 10.dp),
+        ) {
             com.music.spotui.data.preferences.ImmersiveBgStyle.entries.forEach { st ->
                 val isSelected = selected == st
                 val label = stringResource(when (st) {
                     com.music.spotui.data.preferences.ImmersiveBgStyle.DEEP_PRISM -> R.string.design_bg_prism
                     com.music.spotui.data.preferences.ImmersiveBgStyle.MIDNIGHT_SLATE -> R.string.design_bg_slate
                     com.music.spotui.data.preferences.ImmersiveBgStyle.VELVET_PLUM -> R.string.design_bg_plum
+                    com.music.spotui.data.preferences.ImmersiveBgStyle.EMERALD_NOIR -> R.string.design_bg_emerald
+                    com.music.spotui.data.preferences.ImmersiveBgStyle.OCEAN_DEEP -> R.string.design_bg_ocean
                     com.music.spotui.data.preferences.ImmersiveBgStyle.PURE_BLACK -> R.string.design_bg_black
                 })
-                Box(
-                    contentAlignment = androidx.compose.ui.Alignment.Center,
+                androidx.compose.foundation.layout.Column(
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
                     modifier = Modifier
-                        .weight(1f)
-                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-                        .background(androidx.compose.ui.graphics.Color(st.raisedHex))
-                        .border(if (isSelected) 2.dp else 1.dp, if (isSelected) Immersive.Accent else Immersive.Separator, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                        .width(74.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(androidx.compose.ui.graphics.Color(st.pageHex))
+                        .border(
+                            if (isSelected) 2.dp else 1.dp,
+                            if (isSelected) Immersive.Accent else Immersive.Separator,
+                            RoundedCornerShape(12.dp),
+                        )
                         .clickable { onSelect(st) }
-                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                        .padding(vertical = 10.dp, horizontal = 4.dp),
                 ) {
-                    Text(label, style = Immersive.Caption.copy(color = if (isSelected) Immersive.Text else Immersive.TextSecondary), maxLines = 1)
+                    Box(
+                        Modifier
+                            .size(22.dp)
+                            .clip(CircleShape)
+                            .background(androidx.compose.ui.graphics.Color(st.raisedHex))
+                            .border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.25f), CircleShape),
+                    )
+                    Text(
+                        label,
+                        style = Immersive.Caption.copy(
+                            color = if (isSelected) Immersive.Text else Immersive.TextSecondary,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        ),
+                        maxLines = 1,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FontPage(back: () -> Unit) {
+    val ctx = LocalContext.current
+    val current = com.music.spotui.data.preferences.AppFontPref.current
+    val activeFamily = com.music.spotui.ui.theme.AppFonts.preview(current, classic = false)
+    val previewShape = Immersive.Card
+    ImmersivePage(title = stringResource(R.string.settings_font_title), onBack = back) {
+        immersiveBlock("font-preview") {
+            androidx.compose.foundation.layout.Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(previewShape)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(Immersive.Accent.copy(alpha = 0.22f), Immersive.Raised),
+                        ),
+                    )
+                    .border(1.dp, Immersive.Accent.copy(alpha = 0.35f), previewShape)
+                    .padding(18.dp),
+            ) {
+                Text(
+                    stringResource(R.string.font_preview_label),
+                    style = Immersive.Caption.copy(
+                        fontFamily = activeFamily,
+                        color = Immersive.Accent,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.2.sp,
+                    ),
+                )
+                Text(
+                    stringResource(R.string.font_preview_sample_title),
+                    color = Immersive.Text,
+                    fontFamily = activeFamily,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                Text(
+                    stringResource(R.string.font_preview_sample_artist),
+                    color = Immersive.TextSecondary,
+                    fontFamily = activeFamily,
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+                Text(
+                    stringResource(R.string.font_preview_sample_lyric),
+                    color = Immersive.Text.copy(alpha = 0.88f),
+                    fontFamily = activeFamily,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+                Text(
+                    "02:48 / 04:12 • 0123456789",
+                    color = Immersive.TextTertiary,
+                    fontFamily = activeFamily,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+        }
+        immersiveGroup("fonts") {
+            for (font in com.music.spotui.data.preferences.AppFont.entries) {
+                val selected = current == font
+                val family = com.music.spotui.ui.theme.AppFonts.preview(font, classic = false)
+                row {
+                    Row(
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { com.music.spotui.data.preferences.AppFontPref.set(ctx, font) }
+                            .padding(horizontal = 16.dp, vertical = 13.dp),
+                    ) {
+                        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(com.music.spotui.ui.theme.AppFonts.labelRes(font)),
+                                color = if (selected) Immersive.Accent else Immersive.Text,
+                                fontFamily = family,
+                                fontSize = 17.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                            )
+                            Text(
+                                text = stringResource(com.music.spotui.ui.theme.AppFonts.detailRes(font)),
+                                color = Immersive.TextSecondary,
+                                fontFamily = family,
+                                fontSize = 12.sp,
+                                modifier = Modifier.padding(top = 2.dp),
+                            )
+                        }
+                        if (selected) {
+                            Box(
+                                contentAlignment = androidx.compose.ui.Alignment.Center,
+                                modifier = Modifier
+                                    .size(26.dp)
+                                    .clip(CircleShape)
+                                    .background(Immersive.Accent),
+                            ) {
+                                androidx.compose.material3.Icon(
+                                    Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    tint = androidx.compose.ui.graphics.Color.Black,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -1314,6 +1630,73 @@ private fun AppPage(navController: NavController, back: () -> Unit) {
     val scope = rememberCoroutineScope()
     val check = com.music.spotui.data.api.rememberUpdateCheckState(ctx)
     ImmersivePage(title = stringResource(R.string.settings_section_app), onBack = back) {
+        immersiveBlock("alen-brand") {
+            val shape = Immersive.Card
+            Row(
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .background(Immersive.Raised)
+                    .border(1.dp, Immersive.Accent.copy(alpha = 0.25f), shape)
+                    .padding(16.dp),
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.alen_music_logo),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(54.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(androidx.compose.ui.graphics.Color(0xFF06060C)),
+                )
+                androidx.compose.foundation.layout.Spacer(Modifier.size(14.dp))
+                androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                    Text("Alen Music", style = Immersive.Title.copy(fontSize = 20.sp))
+                    Text(
+                        stringResource(R.string.about_credits_alen_detail),
+                        style = Immersive.Caption.copy(color = Immersive.TextSecondary),
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
+        }
+        immersiveGroup("credits", headerRes = R.string.about_credits_title) {
+            row {
+                val repo = app.myspoti.engine.BuildConfig.UPDATE_REPO.ifBlank { "alen6265899/Alen-Music" }
+                ImmersiveGroupRow(
+                    stringResource(R.string.about_github),
+                    detail = "github.com/$repo",
+                    chevron = true,
+                    onClick = {
+                        runCatching {
+                            ctx.startActivity(
+                                android.content.Intent(
+                                    android.content.Intent.ACTION_VIEW,
+                                    android.net.Uri.parse("https://github.com/$repo"),
+                                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }
+                    },
+                )
+            }
+            row {
+                ImmersiveGroupRow(
+                    stringResource(R.string.about_credits_original_title),
+                    detail = stringResource(R.string.about_credits_original_detail),
+                    chevron = true,
+                    onClick = {
+                        runCatching {
+                            ctx.startActivity(
+                                android.content.Intent(
+                                    android.content.Intent.ACTION_VIEW,
+                                    android.net.Uri.parse("https://github.com/kota-zo/myspoti"),
+                                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }
+                    },
+                )
+            }
+        }
         immersiveGroup("updates") {
             row {
                 ImmersiveSwitchRow(stringResource(R.string.settings_auto_update_title), checked = com.music.spotui.data.preferences.AutoUpdateCheckPref.on,

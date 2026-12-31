@@ -68,9 +68,9 @@
     <string name="share_as_image">이미지로 공유하기</string>
     <string name="settings_autoplay_title">자동 재생</string>
     <string name="settings_autoplay_detail">듣던 음악이 끝나면 비슷한 곡을 계속 재생합니다</string>
-    <string name="myspoti_shuffle_title">Myspoti 셔플</string>
+    <string name="myspoti_shuffle_title">Alen Music 셔플</string>
     <string name="myspoti_shuffle_detail">셔플을 켜면 플레이리스트, 앨범, 좋아요 표시한 곡의 모든 곡을 무작위 순서로 한 번씩 재생한 뒤 처음부터 다시 시작합니다. 끄면 Spotify의 셔플을 사용합니다. 무료 계정은 일부 목록에서 Spotify의 셔플이 유지될 수 있습니다.</string>
-    <string name="myspoti_shuffle_imposed">이 계정에서는 Spotify가 이 목록에 자체 셔플을 유지하므로 이 목록에서는 Myspoti 셔플이 꺼집니다.</string>
+    <string name="myspoti_shuffle_imposed">이 계정에서는 Spotify가 이 목록에 자체 셔플을 유지하므로 이 목록에서는 Alen Music 셔플이 꺼집니다.</string>
     <string name="settings_crossfade_title">크로스페이드</string>
     <string name="settings_crossfade_detail">확장, 다운로드, 로컬 파일의 곡은 서로 겹쳐 재생됩니다. 한 곡의 끝이 점점 작아지는 동안 다음 곡이 점점 커집니다. Spotify 스트리밍은 오디오 스트림이 하나뿐이라 겹칠 수 없고 페이드아웃과 페이드인만 적용됩니다.</string>
     <string name="settings_crossfade_off">끄기</string>

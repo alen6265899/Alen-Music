@@ -97,7 +97,20 @@ fun ImmersiveMiniPlayer(modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(MINI_HEIGHT / 2)
     val capsuleSource = remember { MutableInteractionSource() }
 
-    Row(
+    val showProgress = com.music.spotui.data.preferences.ImmersiveDesignPref.miniPlayerProgressBar
+    val progressState = androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    androidx.compose.runtime.LaunchedEffect(showProgress, playing, vm.currentSongId.value) {
+        if (!showProgress) return@LaunchedEffect
+        while (true) {
+            val dur = SongPlayer.getDuration()
+            val pos = SongPlayer.getCurrentPosition()
+            progressState.floatValue = if (dur > 0L) (pos.toFloat() / dur.toFloat()).coerceIn(0f, 1f) else 0f
+            if (!playing) break
+            kotlinx.coroutines.delay(350L)
+        }
+    }
+
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .height(MINI_HEIGHT)
@@ -106,7 +119,12 @@ fun ImmersiveMiniPlayer(modifier: Modifier = Modifier) {
             .miniPlayerGestures()
             .immersiveGlassSurface(shape, interactionSource = capsuleSource, surface = com.music.spotui.ui.immersive.shell.GlassSurface.MINI_PLAYER)
             .clip(shape)
-            .clickable(interactionSource = capsuleSource, indication = null) { PlayerSheet.show() }
+            .clickable(interactionSource = capsuleSource, indication = null) { PlayerSheet.show() },
+    ) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(MINI_HEIGHT)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -183,6 +201,29 @@ fun ImmersiveMiniPlayer(modifier: Modifier = Modifier) {
                 modifier = Modifier.size(GLYPH_SIZE),
             )
         }
+    }
+    if (showProgress && !adPlaying) {
+        val fraction = progressState.floatValue
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp)
+                .height(2.5.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Color.White.copy(alpha = 0.14f)),
+        ) {
+            if (fraction > 0f) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(fraction)
+                        .height(2.5.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Immersive.Accent),
+                )
+            }
+        }
+    }
     }
 }
 

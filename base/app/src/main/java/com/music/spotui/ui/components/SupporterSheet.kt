@@ -69,11 +69,11 @@ private fun accentName(a: Accent) = when (a) {
 }
 
 private fun iconMark(a: Accent) = when (a) {
-    Accent.GREEN -> R.drawable.ic_launcher_foreground
-    Accent.BLUE -> R.drawable.ic_launcher_foreground_blue
-    Accent.PURPLE -> R.drawable.ic_launcher_foreground_purple
-    Accent.PINK -> R.drawable.ic_launcher_foreground_pink
-    Accent.ORANGE -> R.drawable.ic_launcher_foreground_orange
+    Accent.GREEN -> R.drawable.alen_music_logo
+    Accent.BLUE -> R.drawable.alen_music_logo
+    Accent.PURPLE -> R.drawable.alen_music_logo
+    Accent.PINK -> R.drawable.alen_music_logo
+    Accent.ORANGE -> R.drawable.alen_music_logo
 }
 
 /** "I've supported": on trust, a donation or a monthly support. */

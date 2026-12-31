@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- Eredeti készítő feltüntetése -->
+    <string name="about_credits_title">Névjegy és készítők</string>
+    <string name="about_credits_original_title">Eredetileg készítette: kota-zo (Myspoti)</string>
+    <string name="about_credits_original_detail">Az Alen Music a nyílt forráskódú Myspoti projektre épül. Koppints az eredeti GitHub-tároló megnyitásához.</string>
+    <string name="about_credits_alen_detail">Testreszabott Alen Music kiadás — Glass Studio, választható betűtípusok és megújult UI.</string>
+
+    <!-- Betűtípus választó -->
+    <string name="settings_font_title">Betűtípus</string>
+    <string name="settings_font_detail">Válaszd ki az Alen Music teljes felületén használt betűtípust</string>
+    <string name="font_preview_label">ÉLŐ ELŐNÉZET</string>
+    <string name="font_preview_sample_title">Éjféli Visszhangok</string>
+    <string name="font_preview_sample_artist">Alen Music • Árvíztűrő tükörfúrógép</string>
+    <string name="font_preview_sample_lyric">Érezd a ritmust ragyogni a sötétben</string>
+
+    <string name="font_default_title">Kinézet alapértelmezett</string>
+    <string name="font_default_detail">Manrope a Klasszikus, Inter az Immersive nézetben</string>
+    <string name="font_manrope_title">Manrope</string>
+    <string name="font_manrope_detail">Kiegyensúlyozott geometrikus sans-serif</string>
+    <string name="font_inter_title">Inter</string>
+    <string name="font_inter_detail">Letisztult modern felületi sans-serif</string>
+    <string name="font_plus_jakarta_title">Plus Jakarta Sans</string>
+    <string name="font_plus_jakarta_detail">Modern, lekerekített geometrikus stílus</string>
+    <string name="font_outfit_title">Outfit</string>
+    <string name="font_outfit_detail">Elegáns, kortárs címsor betűtípus</string>
+    <string name="font_space_grotesk_title">Space Grotesk</string>
+    <string name="font_space_grotesk_detail">Futurisztikus, karakteres megjelenés</string>
+    <string name="font_lora_title">Lora</string>
+    <string name="font_lora_detail">Elegáns, meleg szerif betűtípus</string>
+    <string name="font_jetbrains_mono_title">JetBrains Mono</string>
+    <string name="font_jetbrains_mono_detail">Technikai, állandó szélességű stílus</string>
+    <string name="font_system_sans_title">Rendszer Sans</string>
+    <string name="font_system_sans_detail">A telefon alapértelmezett betűtípusa</string>
+    <string name="font_system_serif_title">Rendszer Serif</string>
+    <string name="font_system_serif_detail">A készülék klasszikus talpas betűtípusa</string>
+    <string name="font_system_mono_title">Rendszer Mono</string>
+    <string name="font_system_mono_detail">A készülék monospace betűtípusa</string>
+
+    <!-- Új megjelenési és UI opciók -->
+    <string name="design_bg_emerald">Smaragd</string>
+    <string name="design_bg_ocean">Óceán</string>
+    <string name="design_mini_progress_title">Mini-lejátszó folyamatjelző</string>
+    <string name="design_mini_progress_detail">Vékony kiemelő sáv a mini-lejátszó kapszula alján</string>
+    <string name="design_quick_actions_title">Gyors műveletek sáv</string>
+    <string name="design_quick_actions_detail">Parancsikonok a Kezdőlapon: Előzmények, Letöltések, EQ és Összefoglaló</string>
+    <string name="design_ambient_glow_title">Kezdőlap hangulatfény</string>
+    <string name="design_ambient_glow_detail">Finom kiemelő színátmenet a Kezdőlap tetején</string>
+    <string name="design_accent_chips_title">Színes szűrő gombok</string>
+    <string name="design_accent_chips_detail">A kiválasztott szűrők az aktív kiemelő színben jelennek meg</string>
+    <string name="design_live_preview">TÉMA ELŐNÉZET</string>
+    <string name="design_live_preview_song">Alen Music Stúdió</string>
+    <string name="design_live_preview_meta">Élő kinézet • %1$s • %2$s</string>
+
+    <!-- Gyors műveletek -->
+    <string name="quick_action_recent">Előzmények</string>
+    <string name="quick_action_downloads">Letöltések</string>
+    <string name="quick_action_eq">EQ</string>
+    <string name="quick_action_recap">Visszatek.</string>
+</resources>

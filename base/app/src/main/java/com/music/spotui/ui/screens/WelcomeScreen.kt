@@ -93,7 +93,7 @@ fun WelcomeScreen(onLogin: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().align(Alignment.Center).padding(bottom = 120.dp),
             ) {
                 Image(
-                    painter = painterResource(R.drawable.ic_launcher_foreground),
+                    painter = painterResource(R.drawable.alen_music_logo),
                     contentDescription = null,
                     modifier = Modifier
                         .size(120.dp)
@@ -104,10 +104,10 @@ fun WelcomeScreen(onLogin: () -> Unit) {
                             scaleX = s; scaleY = s
                         }
                         .clip(RoundedCornerShape(32.dp))
-                        .background(tone(0xFF181818)),
+                        .background(tone(0xFF06060C)),
                 )
                 Spacer(Modifier.height(28.dp))
-                Text("Myspoti", color = AppText, fontFamily = AppSans, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp,
+                Text("Alen Music", color = AppText, fontFamily = AppSans, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp,
                     modifier = Modifier.rise(1))
                 Spacer(Modifier.height(12.dp))
                 Box(Modifier.rise(2)) { Features() }

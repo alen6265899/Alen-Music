@@ -73,7 +73,7 @@
     <string name="extensions_repo_yours_note">Myspotiによる審査はありません。インストールは自己責任となります。</string>
     <string name="extensions_repo_error">このリポジトリを読み込めませんでした：%1$s</string>
     <string name="extensions_repo_empty">このリポジトリには拡張機能が登録されていません。</string>
-    <string name="extensions_requires">Myspoti %1$s以降が必要</string>
+    <string name="extensions_requires">Alen Music %1$s以降が必要</string>
     <string name="extensions_requires_api">より新しいMyspoti向けです（拡張機能API %1$d）</string>
     <string name="extensions_update_badge">アップデート</string>
     <string name="extensions_move_up">上に移動</string>

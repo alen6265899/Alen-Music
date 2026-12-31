@@ -43,11 +43,19 @@ private val weights = listOf(400, 500, 600, 700, 800)
 private val interText = FontFamily(weights.map { inter(it, 14f) })
 private val interDisplay = FontFamily(weights.map { inter(it, 32f) })
 
-/** Body text, captions, buttons (the phone's system font when chosen in the settings: AppFontPref). */
-val ImmersiveSans: FontFamily get() = if (com.music.spotui.data.preferences.AppFontPref.system) FontFamily.Default else interText
+/** Body text, captions, buttons (resolved from [AppFontPref.current]). */
+val ImmersiveSans: FontFamily get() = com.music.spotui.ui.theme.AppFonts.resolve(
+    com.music.spotui.data.preferences.AppFontPref.current,
+    display = false,
+    classic = false,
+)
 
-/** Titles, the player's title and the lyrics (20sp and up); the system font as [ImmersiveSans]. */
-val ImmersiveDisplay: FontFamily get() = if (com.music.spotui.data.preferences.AppFontPref.system) FontFamily.Default else interDisplay
+/** Titles, the player's title and the lyrics (20sp and up); resolved from [AppFontPref.current]. */
+val ImmersiveDisplay: FontFamily get() = com.music.spotui.ui.theme.AppFonts.resolve(
+    com.music.spotui.data.preferences.AppFontPref.current,
+    display = true,
+    classic = false,
+)
 
 /**
  * The phone's "Remove animations" setting, read once at the root (see App) for both looks.

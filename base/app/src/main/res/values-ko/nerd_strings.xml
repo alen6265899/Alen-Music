@@ -2,7 +2,7 @@
 <!-- "Stats for nerds": what the player knows of the sound, live while the sheet is open (KO). -->
 <resources>
     <string name="nerd_title">재생 상세 정보</string>
-    <string name="nerd_section_exo">Myspoti 플레이어(ExoPlayer)</string>
+    <string name="nerd_section_exo">Alen Music 플레이어(ExoPlayer)</string>
     <string name="nerd_section_spotify">Spotify(웹 플레이어)</string>
     <string name="nerd_source">소스</string>
     <string name="nerd_source_extension">확장: %1$s</string>

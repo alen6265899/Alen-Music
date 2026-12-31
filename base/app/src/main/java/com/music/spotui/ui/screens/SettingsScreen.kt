@@ -6,6 +6,7 @@ import com.music.spotui.ui.theme.AppText
 import com.music.spotui.ui.theme.AppMuted
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.focus.focusRequester
@@ -430,12 +431,47 @@ fun SettingsScreen(navController: NavController) {
                 onChecked = { com.music.spotui.data.preferences.DynamicColorPref.set(ctx, it) },
             )
             if (!com.music.spotui.data.preferences.DynamicColorPref.active) AccentRow(com.music.spotui.data.preferences.Look.CLASSIC)
-            OptionRow(
-                label = stringResource(R.string.settings_system_font_title),
-                detail = stringResource(R.string.settings_system_font_detail),
-                checked = com.music.spotui.data.preferences.AppFontPref.system,
-                onChecked = { com.music.spotui.data.preferences.AppFontPref.set(ctx, it) },
-            )
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+            ) {
+                val activeFont = com.music.spotui.data.preferences.AppFontPref.current
+                Text(stringResource(R.string.settings_font_title), color = AppText, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                Text(
+                    stringResource(R.string.font_preview_sample_artist),
+                    color = AppMuted,
+                    fontFamily = com.music.spotui.ui.theme.AppFonts.preview(activeFont, classic = true),
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+                androidx.compose.foundation.layout.Row(
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(androidx.compose.foundation.rememberScrollState())
+                        .padding(top = 10.dp),
+                ) {
+                    for (font in com.music.spotui.data.preferences.AppFont.entries) {
+                        val selected = activeFont == font
+                        val family = com.music.spotui.ui.theme.AppFonts.preview(font, classic = true)
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(if (selected) AppAccent else tone(0xFF282828))
+                                .clickable { com.music.spotui.data.preferences.AppFontPref.set(ctx, font) }
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                        ) {
+                            Text(
+                                text = stringResource(com.music.spotui.ui.theme.AppFonts.labelRes(font)),
+                                color = if (selected) Color.Black else AppText,
+                                fontFamily = family,
+                                fontSize = 13.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            }
             LookRow()
             OrientationRow()
             LanguageRow()
@@ -1074,7 +1110,7 @@ private fun AboutRow() {
 internal fun shareDiagnosticReport(context: android.content.Context, file: java.io.File) {
     val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(android.content.Intent.EXTRA_SUBJECT, "Myspoti diagnostic report")
+        putExtra(android.content.Intent.EXTRA_SUBJECT, "Alen Music diagnostic report")
     }
     val uri = runCatching {
         androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
@@ -1084,7 +1120,7 @@ internal fun shareDiagnosticReport(context: android.content.Context, file: java.
         send.putExtra(android.content.Intent.EXTRA_STREAM, uri)
         send.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
     } else {
-        send.putExtra(android.content.Intent.EXTRA_TEXT, "Myspoti diagnostic report: ${file.absolutePath}")
+        send.putExtra(android.content.Intent.EXTRA_TEXT, "Alen Music diagnostic report: ${file.absolutePath}")
     }
     context.startActivity(android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
 }
