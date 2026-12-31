@@ -5,7 +5,7 @@
 <h1 align="center">Alen Music</h1>
 
 <p align="center">
-  <strong>Modern, egyedi dizájnú Android zenelejátszó Spotify-alapokon — Liquid Glass Studio felülettel, magyar nyelvvel, YouTube kevert lejátszási listákkal és automatikus frissítéssel.</strong>
+  <strong>Custom Android music client based on Myspoti — featuring Liquid Glass Studio UI, Hungarian translation, YouTube mixed playlists, and automatic GitHub updates.</strong>
 </p>
 
 <p align="center">
@@ -17,145 +17,136 @@
 </p>
 
 <p align="center">
-  <strong>Magyar</strong> · <a href="README.en.md">English</a><br>
-  <a href="#főbb-funkciók">Funkciók</a> ·
-  <a href="#telepítés">Telepítés</a> ·
-  <a href="#frissítés-és-bejelentkezés">Frissítés · Bejelentkezés</a> ·
-  <a href="#részletes-tudnivalók">Részletek</a> ·
-  <a href="#fordítás-és-automatikus-release">Build · CI</a> ·
-  <a href="#felelősségkizárás">Felelősségkizárás</a> ·
-  <a href="#forrás-és-licenc">Licenc</a>
+  <strong>English</strong> · <a href="README.hu.md">Magyar</a><br>
+  <a href="#highlights">Highlights</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#updates-and-login">Updates &amp; Login</a> ·
+  <a href="#reference">Reference</a> ·
+  <a href="#building-and-automated-releases">Build &amp; CI</a> ·
+  <a href="#disclaimer">Disclaimer</a> ·
+  <a href="#origin-and-license">License</a>
 </p>
 
 ---
 
-Az **Alen Music** a nyílt forráskódú [Myspoti](https://github.com/kota-zo/myspoti) (GPL-3.0) Android kliens testreszabott kiadása. Önálló alkalmazásként működik PC vagy külön szerver nélkül, jelenlegi verziója: **`2.4.2-alen.2`** (`versionCode: 1105`).
+**Alen Music** is a customized fork of the open-source [Myspoti](https://github.com/kota-zo/myspoti) (GPL-3.0) Android client. It runs standalone with no PC or external server required. Current version: **`2.4.2-alen.2`** (`versionCode: 1105`).
 
-Az eredeti Myspoti alapfunkcióiról a [README_UPSTREAM.md](README_UPSTREAM.md) fájlban találsz részletes leírást.
+See [README_UPSTREAM.md](README_UPSTREAM.md) for Myspoti's original features.
 
 <p align="center">
-  <img src="docs/screenshots/banner.jpg" alt="Alen Music felület előnézet" width="100%">
+  <img src="docs/screenshots/banner.jpg" alt="Alen Music UI preview" width="100%">
 </p>
 <p align="center">
-  <sub>Alapfelület előnézet — az Alen Music saját logóval, egyedi indítóképernyővel (splash icon), választható betűtípusokkal, újragondolt Prism / Liquid Glass Studio megjelenéssel és magyar fordítással érkezik.</sub>
+  <sub>Base UI preview — Alen Music includes custom branding, splash icon, selectable fonts, redesigned Prism / Liquid Glass Studio UI, and full Hungarian localization.</sub>
 </p>
 
 > [!WARNING]
-> **Nem hivatalos, hobbi projekt**: A karbantartás és a frissítések nem garantáltak. Az alkalmazás tartalmazza az eredeti Myspoti hirdetésblokkoló és letöltő bővítményeit is, amelyek sérthetik a Spotify felhasználási feltételeit. Használat előtt olvasd el a [Felelősségkizárás](#felelősségkizárás) részt.
+> **Unofficial hobby project**: Maintenance and updates are not guaranteed. It retains Myspoti's ad-blocking and download-source extensions, which conflict with Spotify's Terms of Use—please read the [Disclaimer](#disclaimer) before using it.
 
-## Főbb funkciók
+## Highlights
 
-- **Alen Music teljes arculat & Liquid Glass Studio**: Újragondolt Prism/Immersive felület (továbbfejlesztett mini lejátszó, home chip-ek, fülsáv és beállítások), saját ikon, egyedi splash screen, alkotói névjegy és **Alen Music** név minden nyelven.
-- **Választható betűtípusok**: Beépített tipográfia-választó a beállításokban — *Outfit*, *Plus Jakarta Sans*, *Space Grotesk*, *Lora*, *JetBrains Mono* (valamint rendszerbetűtípus).
-- **Teljes magyar támogatás**: Magyar nyelvű felület (`values-hu`) a telefon nyelvéhez igazodva (több mint 12 támogatott nyelvvel együtt).
-- **Önálló telepítés & ingyenes fiók**: Saját csomagnévvel (**`alen.music`**) települ Android 10+ rendszerre, így más Spotify-alapú appok mellé is feltehető. Ingyenes Spotify fiókkal is működik.
-- **Beépített frissítésellenőrzés**: Közvetlenül a [`alen6265899/Alen-Music`](https://github.com/alen6265899/Alen-Music/releases) kiadásait figyeli, és automatikusan felismeri az `Alen-Music-*-signed.apk` fájlokat.
-- **YouTube kevert lejátszási listák**: YouTube és YouTube Music linkek keverése Spotify-listákba vagy helyi telefonos listákba, helyi sorrendszerkesztéssel és JSON export/import lehetőséggel.
-- **Dalszöveg szinkronizálás & kiejtés**: Dalonkénti dalszöveg-szinkronállítás (±60 mp, 0.25 mp / 1 mp lépésekben), hosszú nyomással másolható dalcím, valamint opcionális japán→koreai (Hangul) olvasat és offline szótári támogatás.
+- **Full Alen Music rebrand & Liquid Glass Studio**: Redesigned Prism/Immersive interface (upgraded mini player, home chips, tab bar, and settings), custom launcher icon, splash icon, creator credits, and **Alen Music** app label in all languages.
+- **Selectable fonts**: Built-in font switcher in Settings — *Outfit*, *Plus Jakarta Sans*, *Space Grotesk*, *Lora*, *JetBrains Mono* (plus system default).
+- **Full Hungarian translation**: Localized Hungarian UI (`values-hu`) alongside 12+ supported languages following the device language.
+- **Standalone install & free accounts**: Installs as **`alen.music`** on Android 10+, separate from other Spotify clients. Works with free Spotify accounts.
+- **In-app GitHub updates**: Checks [`alen6265899/Alen-Music`](https://github.com/alen6265899/Alen-Music/releases) directly and recognizes `Alen-Music-*-signed.apk` release assets.
+- **YouTube mixed playlists**: Mix YouTube and YouTube Music links into Spotify playlists or local phone lists, with on-device reordering and JSON export/import.
+- **Per-song lyric sync & pronunciation**: Adjust lyrics timing per song (±60 s in 0.25 s / 1 s steps), long-press titles to copy, plus optional Japanese→Hangul pronunciation readings and offline dictionary fallback.
 
-## Telepítés
+## Installation
 
-1. Töltsd le a legfrissebb aláírt APK-t (pl. **`Alen-Music-2.4.2-alen.2-signed.apk`**) a [GitHub Releases](https://github.com/alen6265899/Alen-Music/releases/latest) oldalról.
-2. *(Opcionális)* Ellenőrizd a fájl sértetlenségét a kiadásban található **`.sha256`** fájllal.
-3. Nyisd meg az APK-t, engedélyezd az ismeretlen forrásból történő telepítést, ha az Android kéri.
-4. Jelentkezz be a **Log in with Spotify** gombbal.
+1. Download the latest signed APK (e.g. **`Alen-Music-2.4.2-alen.2-signed.apk`**) from [GitHub Releases](https://github.com/alen6265899/Alen-Music/releases/latest).
+2. *(Optional)* Verify integrity against the accompanying **`.sha256`** file in the same release.
+3. Open the APK and allow installation from unknown sources if Android prompts you.
+4. Sign in with **Log in with Spotify**.
 
-## Frissítés és bejelentkezés
+## Updates and Login
 
-### Automatikus frissítés
+### Updates
 
-- Az app a **`alen6265899/Alen-Music`** repó kiadásait ellenőrzi (`2.4.2-alen.1` és újabb verziók).
-- Beállításokban bármikor kézzel is lefuttatható a frissítésellenőrzés (**Check now**).
-- Minden új kiadás ugyanazzal a release kulccsal készül, így a későbbi APK-k adatvesztés nélkül ráfrissíthetők a telepített appra.
+- The app checks **`alen6265899/Alen-Music`** releases automatically (`2.4.2-alen.1` and newer).
+- You can trigger a manual check anytime from Settings (**Check now**).
+- Releases are signed with a consistent release keystore so future updates install directly over the existing app.
 
-### Bejelentkezés
+### Login
 
 > [!TIP]
-> Ha a közösségi bejelentkezés (Google / Apple / Facebook) nem működik, használj **e-mail címet + Spotify jelszót**.
+> If social login fails, sign in with **email + Spotify password**.
 
-- Google bejelentkezésnél előfordult hiba; az Apple és Facebook belépés nincs külön tesztelve.
-- A Spotify fiókod jelszava kell (nem a Google/Apple jelszavad). Ha még nincs, a [Spotify jelszó-visszaállító oldalán](https://www.spotify.com/password-reset/) állíthatsz be egyet.
-- Ha Apple „E-mail elrejtése” funkciót használtál, a generált továbbító e-mail címmel lépj be.
+- Google login has failed in testing; Apple and Facebook are untested.
+- Use your **Spotify account password**, not your Google or Apple password. You can set one on the [Spotify password reset page](https://www.spotify.com/password-reset/).
+- If you used Apple's Hide My Email, sign in with the generated relay email address.
 
-## Részletes tudnivalók
+## Reference
 
 <details>
-<summary><strong>YouTube linkek és kevert lejátszási listák</strong></summary>
+<summary><strong>YouTube links &amp; mixed playlists</strong></summary>
 
-**Hozzáadás:**
-- Spotify lejátszási lista `+` vagy `⋮` menü → YouTube link hozzáadása
-- Könyvtár `+` vagy helyi lista `⋮` menü → YouTube link hozzáadása
-
-YouTube és YouTube Music URL-ek is használhatók. A dalcím és előadó opcionálisan megadható a pontosabb dalszövegkereséshez (üresen hagyva a videó címét és csatornáját használja).
-
-**Sorrend és lejátszás:**
-- A hozzáadott YouTube linkek és helyi fájlok egyetlen listaként játszhatók le a Spotify-dalokkal együtt.
-- A rendezési menüben (`⇅`) a helyi sorrend szabadon szerkeszthető (a Spotify szerverén lévő lista sorrendje **nem** változik).
-- A YouTube csak hangot játszik le (videó nélkül). A Következő / Előző / Keverés / Ismétlés gombok a képernyőn lévő sorrendet követik.
-- A helyi listák JSON fájlba exportálhatók és importálhatók.
+- Add YouTube or YouTube Music URLs from a playlist's `+` or `⋮` menu, or from the Library `+` button.
+- Custom mixed order is stored on-device only and never alters Spotify's server-side playlist order.
+- YouTube plays audio only (no video). Next, Previous, shuffle, and repeat follow the on-screen order.
+- Local lists can be exported/imported as JSON files.
 
 </details>
 
 <details>
-<summary><strong>Ismert problémák</strong></summary>
+<summary><strong>Known issues</strong></summary>
 
-- Google bejelentkezés esetenként sikertelen lehet (lásd [Bejelentkezés](#bejelentkezés)).
-- A YouTube linkek és az egyéni sorrend csak az adott készüléken tárolódnak, nem szinkronizálódnak a hivatalos Spotify appba.
-- Bejelentkezést igénylő vagy korhatáros YouTube videók nem biztos, hogy lejátszhatók.
-- Hálózati szakadás után a Spotify-dalok lejátszása ritkán megállhat vagy újraindítást igényelhet.
+- Google login may fail (see [Login](#login)).
+- YouTube links and custom mixed order stay on this device only.
+- Sign-in-required or age-restricted YouTube videos may not play.
+- After network disruptions, Spotify tracks may occasionally pause right after starting or require restarting the app.
 
 </details>
 
-## Fordítás és automatikus release
+## Building and Automated Releases
 
-### Automatikus APK build GitHub Actions-szel
+### Automated APK builds (GitHub Actions)
 
-A repó tartalmaz egy kész CI/CD workflow-t: [`.github/workflows/build-release.yml`](.github/workflows/build-release.yml).
+The repository includes [`.github/workflows/build-release.yml`](.github/workflows/build-release.yml):
 
-- **Automatikusan lefut**, amikor új `v*` taget pusholsz (pl. `v2.4.2-alen.2`).
-- **Kézzel is indítható**: **Actions → Build & Release APK → Run workflow**.
-- Kiolvassa a verziót a [`release.json`](release.json) fájlból, lefordítja a `:app:assembleRelease` APK-t, kiszámolja a SHA-256 ellenőrzőösszeget, és feltölti a GitHub Release-hez.
+- **Automatically runs** whenever a `v*` tag is pushed (e.g. `v2.4.2-alen.2`).
+- **Manual trigger**: **Actions → Build & Release APK → Run workflow**.
+- Reads version info from [`release.json`](release.json), builds `:app:assembleRelease`, generates a `.sha256` checksum, and uploads both assets to the GitHub Release.
 
-Az éles aláíráshoz szükséges **Repository Secrets** (*Settings → Secrets and variables → Actions*):
+Configure these **Repository Secrets** (*Settings → Secrets and variables → Actions*) for signed release builds:
 
-- `MYSPOTI_KEYSTORE_BASE64` — a `.jks` keystore fájl base64 kódolt tartalma
-- `MYSPOTI_KEYSTORE_PASSWORD` — keystore jelszó
-- `MYSPOTI_KEY_ALIAS` — kulcs alias neve
-- `MYSPOTI_KEY_PASSWORD` — privát kulcs jelszó
+- `MYSPOTI_KEYSTORE_BASE64` — base64-encoded `.jks` keystore file
+- `MYSPOTI_KEYSTORE_PASSWORD` — keystore password
+- `MYSPOTI_KEY_ALIAS` — key alias name
+- `MYSPOTI_KEY_PASSWORD` — private key password
 
-*(Ha ezek nincsenek beállítva, a workflow automatikusan debug kulccsal írja alá az APK-t.)*
+*(If not configured, the workflow falls back to debug signing automatically.)*
 
-### Helyi build
+### Building locally
 
-Szükséges: **JDK 17+** (CI-n JDK 21) és **Android SDK 37** (`build-tools;36.0.0`).
+Requires **JDK 17+** (CI uses JDK 21) and **Android SDK 37** (`build-tools;36.0.0`).
 
 ```bash
 cd base
 ./gradlew :app:assembleRelease
 ```
 
-Windows PowerShell alatt a `build-hangul.ps1` segédszkript is elérhető.
+### Key Paths
 
-### Főbb könyvtárak
-
-| Útvonal | Szerep |
+| Path | Role |
 |---|---|
-| `release.json` | Verzió (`2.4.2-alen.2`), `versionCode`, `applicationId` (`alen.music`), `updateRepository` |
-| `.github/workflows/build-release.yml` | Automatikus APK fordítás, aláírás és GitHub Release közzététel |
-| `base/app/build.gradle.kts` | Android build konfiguráció, csomagnév, verzió, aláírás, `UPDATE_REPO` |
-| `base/app/src/main/java/com/music/spotui/data/api/UpdateChecker.kt` | GitHub Releases frissítésellenőrző |
-| `base/app/src/main/res/values-hu/` | Magyar felületi szövegek |
-| `scripts/test_maintenance.py` | Csomag- és repóazonosságot ellenőrző tesztek |
+| `release.json` | Version (`2.4.2-alen.2`), `versionCode`, `applicationId` (`alen.music`), `updateRepository` |
+| `.github/workflows/build-release.yml` | Automated APK build, signing, and GitHub Release publishing |
+| `base/app/build.gradle.kts` | Android build config, package id, version, signing, `UPDATE_REPO` |
+| `base/app/src/main/java/com/music/spotui/data/api/UpdateChecker.kt` | GitHub Releases update checker |
+| `base/app/src/main/res/values-hu/` | Hungarian UI strings |
+| `scripts/test_maintenance.py` | Package and repository identity tests |
 
-## Felelősségkizárás
+## Disclaimer
 
-- Ez egy nem hivatalos, egyéni hobbi projekt, garancia nélkül („ahogy van” alapon). A Spotify változásai miatt bármely funkció bármikor leállhat.
-- A projekt nem áll kapcsolatban a Spotify AB-val, nem hivatalos és nem élvezi a támogatását. A Spotify a Spotify AB védjegye.
-- A hirdetésblokkolás és egyes bővítmények sérthetik a [Spotify felhasználási feltételeit](https://www.spotify.com/hu/legal/end-user-agreement/). A használat saját felelősségre történik.
-- A dalszövegek és külső tartalmak a jogtulajdonosokéi; az app kizárólag a készüléken kéri le és tárolja őket.
-- A YouTube lejátszásra a YouTube felhasználási feltételei vonatkoznak.
-- Jogtulajdonosi kérés esetén az érintett rész eltávolításra kerül — jelezd [Issues](https://github.com/alen6265899/Alen-Music/issues) alatt.
+- This is an unofficial hobby project, provided as is without warranty. Changes in Spotify may break features at any time.
+- Not affiliated with, endorsed by, or sponsored by Spotify AB. Spotify is a trademark of Spotify AB.
+- Ad-blocking and download-source extensions may violate the [Spotify Terms of Use](https://www.spotify.com/us/legal/end-user-agreement/). Use at your own risk.
+- Lyrics and external content belong to their respective rights holders and are only fetched/cached on your device.
+- YouTube playback is subject to the YouTube Terms of Service.
+- Content will be removed upon rights-holder request via [Issues](https://github.com/alen6265899/Alen-Music/issues).
 
-## Forrás és licenc
+## Origin and License
 
-A projekt az eredeti [Myspoti](https://github.com/kota-zo/myspoti) mintájára [**GPL-3.0**](LICENSE) licenc alatt érhető el. A harmadik féltől származó komponensek (Kuromoji, jsoup, Beat This!, ONNX Runtime, Spotui, BitChord stb.) részleteit a [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) és a [README_UPSTREAM.md](README_UPSTREAM.md) fájlokban találod.
+Licensed under [**GPL-3.0**](LICENSE), matching upstream [Myspoti](https://github.com/kota-zo/myspoti). Third-party notices (Kuromoji, jsoup, Beat This!, ONNX Runtime, Spotui, BitChord, etc.) are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [README_UPSTREAM.md](README_UPSTREAM.md).
