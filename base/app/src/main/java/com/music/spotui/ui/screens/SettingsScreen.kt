@@ -456,7 +456,7 @@ fun SettingsScreen(navController: NavController) {
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
-                                .background(if (selected) AppAccent else tone(0xFF282828))
+                                .background(if (selected) com.music.spotui.ui.theme.AppAccent else tone(0xFF282828))
                                 .clickable { com.music.spotui.data.preferences.AppFontPref.set(ctx, font) }
                                 .padding(horizontal = 14.dp, vertical = 8.dp),
                         ) {

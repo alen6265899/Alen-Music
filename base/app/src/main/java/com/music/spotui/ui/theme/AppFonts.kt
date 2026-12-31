@@ -11,7 +11,7 @@ import com.music.spotui.data.preferences.AppFont
 /**
  * Bundled and system font families for Alen Music. All bundled variable fonts include complete
  * Latin Extended / Hungarian glyph coverage (á é í ó ö ő ú ü ű) and are licensed under SIL OFL 1.1
- * (see base/licenses/*-OFL.txt).
+ * (see OFL license files under base/licenses/).
  */
 @OptIn(ExperimentalTextApi::class)
 object AppFonts {
