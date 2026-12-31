@@ -352,43 +352,9 @@
   // 20/10, desktop, free account: one ad after ~17 min with this latch on, as without it). Those
   // are left out of the queue by the host (AdBlock.withoutAds). The "Test ad" once taken for an
   // ad that came through was tools/playback_test.py's own fake.
-  let adsLatched = false;
-  const adsOff = () => {
-    // A Premium account (the host sets window.__mspKeepAds from its AccountPlan): no ads to turn off,
-    // and the page's own ad managers are left as they are.
-    if (window.__mspKeepAds) return 'kept (Premium)';
-    if (!services) return 'not ready';
-    if (adsLatched) return 'already off';
-    let audio = null;
-    try { audio = services.resolve('AdManagers').audio; } catch (e) { return 'unresolved'; }
-    if (!audio) return 'no ad manager';
-    const done = [];
-    for (const [label, mgr] of [['audio', audio], ['inStream', audio.inStreamApi]]) {
-      if (!mgr) continue;
-      try {
-        if (typeof mgr.disable === 'function') { mgr.disable(); done.push(label); }
-        // The page's own `enable` is replaced on the instance: it can only ever answer "not on".
-        if (typeof mgr.enable === 'function') {
-          Object.defineProperty(mgr, 'enable', { value: () => false, writable: true, configurable: true });
-        }
-        if ('enabled' in mgr) mgr.enabled = false;
-      } catch (e) { /* already off */ }
-    }
-    return done.length ? (adsLatched = true, done.join(',')) : 'nothing to disable';
-  };
-
-  /**
-   * Asks the in-stream ad manager to end its break. Kept for diagnosis only: on a real ad whose
-   * audio was refused it did nothing (20/10), the server holds the ad ("ad_disallow").
-   */
-  const adsSkip = () => {
-    if (!services) return 'not ready';
-    try {
-      const api = services.resolve('AdManagers').audio.inStreamApi;
-      if (api && typeof api.skipToNext === 'function') { api.skipToNext(); return 'inStream.skipToNext'; }
-    } catch (e) { return 'failed: ' + e; }
-    return 'no lever';
-  };
+  // Ad-blocking has been removed from Alen Music core (extracted to a private extension).
+  const adsOff = () => 'disabled';
+  const adsSkip = () => 'disabled';
 
   const commands = {
     'bridge.version': () => VERSION,
